@@ -1,0 +1,180 @@
+Daily 2025-02-24 -> 2026-12-03 (448 bars); hourly 2025-02-24 09:30:00 -> 2026-12-04 12:30:00 (3114 bars)
+Hourly last-bar / daily close ratio: SNDK 0.974-1.057, MU 0.987-1.051
+=== 1. Relation diagnostics ===
+daily_full_beta         1.062
+daily_full_beta_se      0.055
+daily_full_alpha_ann    0.579
+daily_full_r2           0.608
+daily_corr              0.780
+hourly_full_beta        1.028
+hourly_full_r2          0.576
+hourly_corr             0.759
+roll20_beta_min         0.200
+roll20_beta_max         1.709
+roll20_beta_sd          0.297
+roll20_r2_median        0.573
+roll60_beta_min         0.517
+roll60_beta_max         1.442
+roll60_beta_sd          0.210
+roll60_r2_median        0.562
+roll120_beta_min        0.830
+roll120_beta_max        1.281
+roll120_beta_sd         0.119
+roll120_r2_median       0.532
+Quarterly OLS (daily returns):
+        beta    se    r2  corr  vol_SNDK  vol_MU     n
+2025Q1  0.36  0.23  0.09  0.31      0.74    0.63  25.0
+2025Q2  1.00  0.08  0.70  0.84      0.87    0.73  62.0
+2025Q3  1.08  0.16  0.43  0.66      0.74    0.45  64.0
+2025Q4  1.20  0.16  0.47  0.68      1.17    0.66  64.0
+2026Q1  1.23  0.13  0.62  0.78      1.16    0.74  61.0
+2026Q2  0.85  0.09  0.62  0.79      1.09    1.01  62.0
+2026Q3  1.35  0.09  0.79  0.89      1.19    0.79  64.0
+2026Q4  1.08  0.07  0.86  0.93      1.19    1.02  45.0
+[daily] residual autocorr lags 1,2,3,5: [-0.016 -0.101 -0.071 -0.092]; Ljung-Box p (1,5,10): [0.748 0.044 0.122]
+[hourly] residual autocorr lags 1,2,3,5: [-0.016  0.005  0.006 -0.011]; Ljung-Box p (1,5,10): [0.404 0.835 0.916]
+=== 2. Stationarity (raw series, no rolling normalisation) ===
+                                                    n  adf_stat  adf_p  kpss_stat  kpss_p  ar1_lambda  half_life_bars
+daily  X: rolling OOS residual (W=60d)          387.0    -1.647  0.459      0.974   0.010      -0.015          45.809
+       X: full-sample static beta (in-sample)   447.0    -0.981  0.760      2.131   0.010      -0.004         158.643
+       log-price spread (static h, in-sample)   448.0    -1.536  0.516      0.437   0.061      -0.016          44.340
+hourly X: rolling OOS residual (W=60d)         2693.0    -1.769  0.396      1.929   0.010      -0.002         311.448
+       X: full-sample static beta (in-sample)  3113.0    -0.970  0.764      5.317   0.010      -0.001        1015.432
+       log-price spread (static h, in-sample)  3114.0    -1.729  0.416      1.140   0.010      -0.002         285.785
+=== 3. Predictive regressions: forward residual (t+2..t+1+h) on z_t, HAC t ===
+    reversal => negative slope
+                         slope               t        
+period                    2026    full    2026    full
+freq   signal   h_days                                
+daily  cumres   1      -0.0032  0.0003 -1.4732  0.1844
+                5      -0.0059  0.0059 -0.9542  0.9375
+                20     -0.0155  0.0038 -0.8525  0.1688
+       price    1      -0.0005 -0.0021 -0.3340 -1.3306
+                5       0.0009 -0.0040  0.2814 -0.8199
+                20     -0.0292 -0.0533 -1.0827 -2.2398
+       reversal 1      -0.0041 -0.0042 -1.5424 -1.8429
+                5      -0.0128 -0.0052 -2.2618 -1.0563
+                20     -0.0081  0.0026 -0.7396  0.2382
+hourly cumres   1      -0.0030  0.0008 -1.6459  0.5566
+                5      -0.0087  0.0065 -1.4406  1.0686
+                20     -0.0210  0.0072 -1.2113  0.2993
+       price    1      -0.0017 -0.0025 -1.5899 -2.1097
+                5       0.0000 -0.0035  0.0052 -0.9450
+                20     -0.0177 -0.0405 -1.5603 -1.8190
+       reversal 1       0.0014  0.0011  1.2815  1.2954
+                5      -0.0040 -0.0015 -1.8865 -0.7075
+                20     -0.0005  0.0042 -0.1204  0.8355
+=== 4. Fixed config (W=60d, entry 2.0, exit 0.5), costs 10 bp/side, borrow SNDK 2.0% MU 0.5% ===
+                          ann_gross  ann_net  ann_vol  sharpe_gross  sharpe_net  max_dd  turnover_ann  cost_ann  borrow_ann  time_in_mkt  n_trades  win_rate  avg_hold_days
+daily  cumres   full         -0.224   -0.233    0.237        -0.948      -0.985  -0.447         7.085     0.007       0.002        0.349       5.0     0.600         31.200
+                IS 2025      -0.642   -0.651    0.251        -2.555      -2.590  -0.447         5.949     0.006       0.003        0.372       2.0     0.000         40.000
+                OOS 2026      0.163    0.154    0.220         0.743       0.701  -0.124         8.138     0.008       0.001        0.328       4.0     0.750         19.000
+       reversal full          0.062    0.033    0.090         0.688       0.369  -0.066        28.376     0.028       0.001        0.081      25.0     0.560          1.440
+                IS 2025       0.010   -0.014    0.073         0.142      -0.188  -0.066        23.558     0.024       0.000        0.060      10.0     0.500          1.300
+                OOS 2026      0.110    0.076    0.103         1.058       0.746  -0.047        32.841     0.033       0.001        0.099      15.0     0.600          1.533
+       price    full         -0.017   -0.026    0.105        -0.164      -0.248  -0.122         8.732     0.009       0.000        0.074       8.0     0.500          4.125
+                IS 2025       0.027    0.025    0.027         0.984       0.905  -0.012         2.364     0.002       0.000        0.019       1.0     1.000          4.000
+                OOS 2026     -0.058   -0.073    0.143        -0.409      -0.510  -0.122        14.634     0.015       0.001        0.125       7.0     0.429          4.143
+hourly cumres   full         -0.370   -0.381    0.242        -1.533      -1.578  -0.555         8.942     0.009       0.002        0.397       4.0     0.250         44.107
+                IS 2025      -0.783   -0.794    0.246        -3.183      -3.228  -0.513         8.116     0.008       0.003        0.379       2.0     0.000         40.571
+                OOS 2026      0.012    0.002    0.237         0.052       0.007  -0.220         9.708     0.010       0.001        0.413       3.0     0.333         31.762
+       reversal full         -0.053   -0.178    0.052        -1.073      -3.450  -0.279       124.761     0.125       0.000        0.047     110.0     0.345          0.188
+                IS 2025      -0.076   -0.169    0.051        -1.562      -3.275  -0.143        91.880     0.092       0.000        0.036      39.0     0.308          0.198
+                OOS 2026     -0.031   -0.187    0.052        -0.626      -3.611  -0.164       155.300     0.155       0.000        0.056      71.0     0.366          0.183
+       price    full          0.113    0.100    0.105         1.076       0.957  -0.067        12.117     0.012       0.000        0.101      10.0     0.900          4.500
+                IS 2025       0.026    0.023    0.037         0.695       0.624  -0.025         2.467     0.002       0.000        0.015       1.0     1.000          3.143
+                OOS 2026      0.194    0.172    0.141         1.372       1.219  -0.067        21.079     0.021       0.001        0.182       9.0     0.889          4.651
+=== 5. Walk-forward OOS 2026 (quarterly re-selection on expanding IS) ===
+                 ann_gross  ann_net  ann_vol  sharpe_gross  sharpe_net  max_dd  turnover_ann  cost_ann  borrow_ann  time_in_mkt  n_trades  win_rate  avg_hold_days
+daily  cumres        0.113    0.097    0.267         0.423       0.363  -0.211        14.388     0.014       0.002        0.487       6.0     0.500         18.833
+       reversal      0.368    0.286    0.174         2.104       1.645  -0.100        81.073     0.081       0.002        0.276      37.0     0.703          1.730
+       price         0.046    0.026    0.165         0.280       0.154  -0.122        19.339     0.019       0.001        0.207       9.0     0.556          5.333
+hourly cumres        0.066    0.050    0.253         0.261       0.196  -0.209        14.774     0.015       0.002        0.537       5.0     0.600         24.743
+       reversal     -0.095   -0.273    0.062        -1.598      -4.393  -0.232       178.419     0.178       0.000        0.086      82.0     0.329          0.242
+       price         0.311    0.287    0.187         1.659       1.534  -0.101        21.487     0.021       0.002        0.363       9.0     0.778          9.302
+  daily/cumres: 2026-01-01: W=90 in=1.0 out=0.5 (IS Sh 1.51); 2026-04-01: W=90 in=1.0 out=0.5 (IS Sh 2.57); 2026-07-01: W=90 in=1.0 out=0.5 (IS Sh 1.32); 2026-10-01: W=90 in=1.0 out=0.5 (IS Sh 0.86)
+  daily/reversal: 2026-01-01: W=90 in=1.0 out=0.5 (IS Sh 1.72); 2026-04-01: W=90 in=1.0 out=0.0 (IS Sh 1.11); 2026-07-01: W=90 in=1.0 out=0.0 (IS Sh 1.35); 2026-10-01: W=90 in=1.0 out=0.0 (IS Sh 1.66)
+  daily/price: 2026-01-01: W=60 in=1.0 out=0.5 (IS Sh 1.53); 2026-04-01: W=60 in=1.0 out=0.5 (IS Sh 0.95); 2026-07-01: W=60 in=1.0 out=0.5 (IS Sh 0.46); 2026-10-01: W=60 in=1.0 out=0.5 (IS Sh 1.04)
+  hourly/cumres: 2026-01-01: W=90 in=1.0 out=0.5 (IS Sh 0.91); 2026-04-01: W=90 in=1.0 out=0.0 (IS Sh 1.66); 2026-07-01: W=90 in=1.0 out=0.0 (IS Sh 1.26); 2026-10-01: W=90 in=1.0 out=0.0 (IS Sh 0.79)
+  hourly/reversal: 2026-01-01: W=90 in=1.5 out=0.5 (IS Sh -0.77); 2026-04-01: W=90 in=1.5 out=0.0 (IS Sh -0.47); 2026-07-01: W=20 in=2.5 out=0.0 (IS Sh -0.92); 2026-10-01: W=20 in=2.5 out=0.0 (IS Sh -1.32)
+  hourly/price: 2026-01-01: W=60 in=1.0 out=0.0 (IS Sh 1.56); 2026-04-01: W=60 in=1.0 out=0.0 (IS Sh 1.30); 2026-07-01: W=60 in=1.0 out=0.0 (IS Sh 0.91); 2026-10-01: W=60 in=1.0 out=0.0 (IS Sh 1.28)
+=== 6. Residual-shuffle placebo (fixed config, full period, net Sharpe) ===
+  fixed daily  cumres  : Sharpe  -0.99 | null median  -0.84, 95th pct  0.46 | p = 0.563 (300 shuffles)
+  fixed daily  reversal: Sharpe   0.37 | null median  -0.47, 95th pct  0.77 | p = 0.143 (300 shuffles)
+  fixed daily  price   : Sharpe  -0.25 | null median  -0.04, 95th pct  1.25 | p = 0.593 (300 shuffles)
+  fixed hourly cumres  : Sharpe  -1.58 | null median  -1.00, 95th pct  0.39 | p = 0.840 (100 shuffles)
+  fixed hourly reversal: Sharpe  -3.45 | null median  -1.64, 95th pct -0.52 | p = 0.980 (100 shuffles)
+  fixed hourly price   : Sharpe   0.96 | null median  -0.10, 95th pct  1.05 | p = 0.060 (100 shuffles)
+  WF OOS daily  cumres  : Sharpe   0.36 | null median  -0.28, 95th pct  1.62 | p = 0.300 (100 shuffles of the full WF search)
+  WF OOS daily  reversal: Sharpe   1.65 | null median  -0.32, 95th pct  0.93 | p = 0.010 (100 shuffles of the full WF search)
+  WF OOS hourly price   : Sharpe   1.53 | null median  -0.14, 95th pct  2.25 | p = 0.075 (40 shuffles of the full WF search)
+[monte_carlo] Actual Sharpe -0.985 beats 27.0% of 500 shuffled paths.
+[monte_carlo] Actual MaxDD  -44.67% is shallower than 50.8% of shuffled paths.
+  repo p_value_test (return shuffle): p=0.939; monte_carlo Sharpe pct 27% (return shuffles keep mean/std, so Sharpe is unchanged by construction; uninformative here)
+=== 7. Exposure to SPY / SOXX (daily returns, HAC t) ===
+                                             SPY:beta_SPY  SPY:t_SPY  SOXX:beta_SOXX  SOXX:t_SOXX  SPY+SOXX:beta_SPY  SPY+SOXX:beta_SOXX  SPY+SOXX:r2  SPY+SOXX:alpha_ann  SPY+SOXX:alpha_t
+hedged spread, always long (1 SNDK : -b MU)         0.091      0.904           0.047        1.062             -0.024               0.054        0.005               0.282             1.269
+daily cumres (fixed, net)                          -0.076     -1.148           0.004        0.114             -0.223               0.068        0.011              -0.236            -1.474
+daily reversal (fixed, net)                        -0.004     -0.251          -0.007       -0.815              0.027              -0.014        0.002               0.037             0.681
+daily price (fixed, net)                           -0.110     -1.191          -0.041       -1.372             -0.059              -0.024        0.040              -0.005            -0.107
+hourly cumres (fixed, net)                         -0.068     -0.969           0.023        0.589             -0.311               0.113        0.020              -0.403            -2.273
+hourly reversal (fixed, net)                       -0.012     -0.640          -0.003       -0.380             -0.014               0.001        0.002              -0.170            -4.044
+hourly price (fixed, net)                          -0.006     -0.183          -0.014       -1.010              0.062              -0.032        0.011               0.090             1.215
+=== 8. Sensitivity: net Sharpe, full period, exit 0.5 (rows W days, cols entry) ===
+[daily cumres]  share of 32 configs with net Sharpe > 0: 25%, gross > 0: 28%
+entry    1.0   1.5   2.0   2.5
+W_days                        
+20     -0.61 -0.41 -0.04 -1.04
+40     -0.49 -0.87 -0.60 -0.12
+60     -1.10 -1.08 -0.99 -0.91
+90      0.61  0.31  0.11  0.21
+[daily reversal]  share of 32 configs with net Sharpe > 0: 97%, gross > 0: 100%
+entry    1.0   1.5   2.0   2.5
+W_days                        
+20      0.86  0.22  0.78  0.57
+40      1.23  0.86  0.40  0.21
+60      1.32  0.80  0.37  0.05
+90      1.51  1.08  1.13  1.23
+[daily price]  share of 32 configs with net Sharpe > 0: 22%, gross > 0: 25%
+entry    1.0   1.5   2.0   2.5
+W_days                        
+20     -2.30 -1.95 -1.48 -1.24
+40     -0.57 -0.39 -0.31 -0.53
+60      0.46 -0.23 -0.25  0.01
+90      0.01  0.52  0.46 -0.84
+[hourly cumres]  share of 32 configs with net Sharpe > 0: 25%, gross > 0: 25%
+entry    1.0   1.5   2.0   2.5
+W_days                        
+20     -1.23 -0.89 -0.42 -0.43
+40     -0.45 -0.71 -0.80 -0.92
+60     -1.43 -1.50 -1.58 -1.43
+90      0.41  0.39  0.40  0.38
+[hourly reversal]  share of 32 configs with net Sharpe > 0: 0%, gross > 0: 9%
+entry    1.0   1.5   2.0   2.5
+W_days                        
+20     -4.07 -4.07 -3.40 -2.67
+40     -4.36 -4.33 -3.57 -3.00
+60     -4.11 -3.89 -3.45 -3.31
+90     -3.61 -3.00 -3.14 -3.40
+[hourly price]  share of 32 configs with net Sharpe > 0: 47%, gross > 0: 53%
+entry    1.0   1.5   2.0   2.5
+W_days                        
+20     -1.65 -1.97 -1.80 -1.50
+40      0.28  0.72 -0.30 -0.03
+60      1.32  0.91  0.96  1.00
+90     -0.40 -0.14  0.06 -0.31
+=== 8b. Cost / borrow / rebalancing variants (fixed config, daily & hourly cumres, full period) ===
+                                    ann_net  sharpe_net  max_dd  turnover_ann  cost_ann
+daily  no costs                      -0.224      -0.948  -0.442         7.085     0.000
+       5 bp/side                     -0.230      -0.971  -0.445         7.085     0.004
+       10 bp/side (base)             -0.233      -0.985  -0.447         7.085     0.007
+       20 bp/side                    -0.240      -1.014  -0.450         7.085     0.014
+       base + SNDK borrow 10%        -0.238      -1.006  -0.452         7.085     0.007
+       static hedge (no rebalance)   -0.476      -1.390  -0.689         5.074     0.005
+hourly no costs                      -0.370      -1.533  -0.547         8.942     0.000
+       5 bp/side                     -0.377      -1.560  -0.552         8.942     0.004
+       10 bp/side (base)             -0.381      -1.578  -0.555         8.942     0.009
+       20 bp/side                    -0.390      -1.615  -0.561         8.942     0.018
+       base + SNDK borrow 10%        -0.387      -1.602  -0.560         8.942     0.009
+       static hedge (no rebalance)   -0.609      -1.887  -0.716         4.533     0.005
+Saved results and plots to D:\Files\Code\PocketQuant2\.claude\worktrees\sndk-mu-pairs\experiments\sndk_mu_pairs\results
