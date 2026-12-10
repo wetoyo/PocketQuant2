@@ -1,0 +1,8 @@
+# raw results and lists: noise in the graph
+experiments/**/results/*.json
+experiments/**/run_output*.txt
+research/**/results/*.json
+snp500.txt
+execution/tickers.txt
+requirements*.txt
+.claude/worktrees/
