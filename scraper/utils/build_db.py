@@ -12,14 +12,26 @@ from configs.paths import DATABASE_PATH
 def create_or_connect_db(db_path="database.db"):
     """Create a new SQLite database or connect to an existing one."""
     db_file = DATABASE_PATH / db_path
+    db_file.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(str(db_file))
     return conn
 
 
-def write_data_to_db(data_dict, db_path="database.db", interval="1d"):
+def price_table(ticker, source="yfinance", adjusted=True):
+    """
+    Table holding a ticker's prices. Each vendor and adjustment mode gets its own,
+    so they never mix; adjusted Yahoo prices use the bare ticker.
+    """
+    name, source = ticker.upper(), source.lower()
+    if source == "yfinance" and adjusted:
+        return name
+    return f"{name}__{source.upper()}_{'ADJ' if adjusted else 'RAW'}"
+
+
+def write_data_to_db(data_dict, db_path="database.db", interval="1d", source="yfinance", adjusted=True):
     """
     Write a dict of DataFrames (raw data or features) to SQLite DB.
-    Each ticker gets its own table: <TICKER>.
+    Each ticker gets its own table, named by price_table().
     Updates existing rows based on composite key (DATE, INTERVAL).
     """
     if not isinstance(data_dict, dict):
@@ -30,8 +42,7 @@ def write_data_to_db(data_dict, db_path="database.db", interval="1d"):
 
     try:
         for ticker, df in data_dict.items():
-            # Use ticker as table name for raw data, or whatever key is passed
-            table_name = ticker.upper()
+            table_name = price_table(ticker, source, adjusted)
 
             if "DATE" not in df.columns:
                 # Try to see if index is datetime
@@ -72,9 +83,10 @@ def write_data_to_db(data_dict, db_path="database.db", interval="1d"):
             """
             cursor.execute(create_sql)
 
+            column_names = ", ".join(f'"{col}"' for col in df.columns)
             placeholders = ", ".join(["?"] * len(df.columns))
             insert_sql = f"""
-            INSERT OR REPLACE INTO "{table_name}" ({', '.join(df.columns)})
+            INSERT OR REPLACE INTO "{table_name}" ({column_names})
             VALUES ({placeholders})
             """
             cursor.executemany(insert_sql, df.values.tolist())
@@ -84,12 +96,12 @@ def write_data_to_db(data_dict, db_path="database.db", interval="1d"):
         conn.close()
 
 
-def get_ticker_date_range(db_path, ticker, interval="1d"):
+def get_ticker_date_range(db_path, ticker, interval="1d", source="yfinance", adjusted=True):
     """
     Get the min and max date for a ticker in the DB for a specific interval.
     Returns (min_date, max_date) as strings, or (None, None) if table doesn't exist.
     """
-    table_name = ticker.upper()
+    table_name = price_table(ticker, source, adjusted)
     conn = create_or_connect_db(db_path)
     cursor = conn.cursor()
 
@@ -133,9 +145,9 @@ def read_by_ticker(db_path, ticker):
     return read_table(db_path, table_name)
 
 
-def read_by_date(db_path, ticker, start_date=None, end_date=None, interval="1d"):
+def read_by_date(db_path, ticker, start_date=None, end_date=None, interval="1d", source="yfinance", adjusted=True):
     """Return rows filtered by date and interval from a ticker's table."""
-    table_name = ticker.upper()
+    table_name = price_table(ticker, source, adjusted)
     conn = create_or_connect_db(db_path)
 
     try:
@@ -217,7 +229,7 @@ def write_options_to_db(options_data, db_name="options_data.db"):
                     existing_df = pd.read_sql(f'SELECT * FROM "{table_name}"', conn)
 
                     if not existing_df.empty:
-                        key_columns = ['EXPIRATION', 'OPTION_TYPE']
+                        key_columns = ['EXPIRATION', 'OPTION_TYPE', 'FETCH_DATE']
                         if 'strike' in combined_df.columns:
                             key_columns.append('strike')
                         if 'contractSymbol' in combined_df.columns:

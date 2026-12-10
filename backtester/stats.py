@@ -2,13 +2,13 @@
 Statistical robustness utilities for backtest validation.
 
 Implements the checks required by instructions/rules.md §5:
-  - p_value_test          Permutation test: is the edge statistically significant?
-  - monte_carlo           Return-shuffling simulation: Sharpe / drawdown distribution
+  - p_value_test          Block bootstrap: could a zero-edge strategy have done this well?
+  - timing_test           Circular shift: does the signal's timing beat the same signal at random offsets?
+  - monte_carlo           Block-bootstrap paths: Sharpe / drawdown / return distribution
   - sensitivity_analysis  Parameter sweep: does performance collapse on small changes?
 
-All three accept a vectorbt Portfolio, a pd.Series, or a raw np.ndarray of
-per-period returns as the `source` argument (except sensitivity_analysis which
-takes a callable and a param grid).
+p_value_test and monte_carlo accept a vectorbt Portfolio, a pd.Series, or a raw np.ndarray of
+per-period returns as the `source` argument.
 """
 
 import numpy as np
@@ -58,7 +58,7 @@ def _sharpe(returns: np.ndarray, periods_per_year: int = 252) -> float:
 
 def _max_drawdown(returns: np.ndarray) -> float:
     """Maximum peak-to-trough drawdown (negative number, e.g. -0.25 = -25%)."""
-    equity = np.cumprod(1.0 + returns)
+    equity = np.concatenate(([1.0], np.cumprod(1.0 + returns)))  # start equity counts as a peak
     peak = np.maximum.accumulate(equity)
     with np.errstate(divide="ignore", invalid="ignore"):
         dd = np.where(peak > 0, (equity - peak) / peak, 0.0)
@@ -71,6 +71,47 @@ def _total_return(returns: np.ndarray) -> float:
 
 
 # ---------------------------------------------------------------------------
+# Resampling
+# ---------------------------------------------------------------------------
+
+def _block_sample(returns: np.ndarray, rng, mean_block: float) -> np.ndarray:
+    """One stationary-bootstrap path (Politis-Romano), same length as `returns`."""
+    n = len(returns)
+    new = rng.random(n) < 1.0 / mean_block
+    new[0] = True
+    pos = np.arange(n)
+    block_start = np.maximum.accumulate(np.where(new, pos, 0))
+    starts = rng.integers(n, size=n)
+    return returns[(starts[block_start] + pos - block_start) % n]
+
+
+def _mean_block(n: int, block_size: Optional[float]) -> float:
+    size = n ** (1 / 3) if block_size is None else block_size
+    if size < 1:
+        raise ValueError("block_size must be at least 1")
+    return float(size)
+
+
+def _null_result(null: np.ndarray, actual: float) -> Dict[str, float]:
+    # The actual path counts as one draw, so p is never exactly 0.
+    beats = np.sum(null >= actual - 1e-12)
+    return {
+        "p_value": float((beats + 1) / (len(null) + 1)),
+        "actual_metric": float(actual),
+        "median_null": float(np.median(null)),
+        "std_null": float(np.std(null)),
+    }
+
+
+def _metric_fn(metric: str, periods_per_year: int) -> Callable[[np.ndarray], float]:
+    if metric == "sharpe":
+        return lambda r: _sharpe(r, periods_per_year)
+    if metric == "total_return":
+        return _total_return
+    raise ValueError(f"metric must be 'sharpe' or 'total_return', got '{metric}'")
+
+
+# ---------------------------------------------------------------------------
 # p_value_test
 # ---------------------------------------------------------------------------
 
@@ -80,56 +121,77 @@ def p_value_test(
     metric: str = "sharpe",
     periods_per_year: int = 252,
     random_state: Optional[int] = None,
+    block_size: Optional[float] = None,
 ) -> Dict[str, float]:
     """
-    Permutation test: probability that the strategy's edge occurred by chance.
+    Block-bootstrap test of the null "this strategy's mean return is zero".
 
-    Shuffles the return order `n_permutations` times and counts how often the
-    shuffled metric meets or exceeds the actual metric.  A low p-value (< 0.05)
-    means the edge is unlikely to be a random artefact of the path ordering.
+    Removes the mean from the returns, resamples them in blocks (which keeps
+    volatility clustering), and counts how often a zero-edge path matches the
+    actual metric. Being long a rising market passes this: use `timing_test` to
+    check the signal itself.
 
     Args:
         source:           vectorbt Portfolio, pd.Series, pd.DataFrame, or np.ndarray
                           of per-period returns.
-        n_permutations:   Random shuffles to run (default 10 000).
+        n_permutations:   Bootstrap paths to run (default 10 000).
         metric:           "sharpe" or "total_return".
-        periods_per_year: For Sharpe annualisation — 252 (daily), 52 (weekly), 12 (monthly).
+        periods_per_year: For Sharpe annualisation: 252 (daily), 52 (weekly), 12 (monthly).
         random_state:     Integer seed for reproducibility.
+        block_size:       Mean block length in bars (default n ** (1/3)).
 
     Returns:
-        dict:
-            p_value       – fraction of shuffles that matched or beat the actual metric
-            actual_metric – observed value of the chosen metric
-            median_null   – median metric across all shuffled paths
-            std_null      – std of metric across all shuffled paths
-
-    Rule of thumb (rules.md §5):
-        p_value < 0.05  →  statistically significant at 95% confidence
-        p_value < 0.01  →  statistically significant at 99% confidence
+        dict: p_value, actual_metric, median_null, std_null
     """
-    if metric not in ("sharpe", "total_return"):
-        raise ValueError(f"metric must be 'sharpe' or 'total_return', got '{metric}'")
-
+    compute = _metric_fn(metric, periods_per_year)
     rng = np.random.default_rng(random_state)
     returns = _extract_returns(source)
+    if len(returns) < 2:
+        raise ValueError("Need at least 2 returns")
 
-    if metric == "sharpe":
-        actual = _sharpe(returns, periods_per_year)
-        compute = lambda r: _sharpe(r, periods_per_year)
-    else:
-        actual = _total_return(returns)
-        compute = _total_return
+    block = _mean_block(len(returns), block_size)
+    centred = returns - returns.mean()
+    null = np.array([compute(_block_sample(centred, rng, block)) for _ in range(n_permutations)])
+    return _null_result(null, compute(returns))
 
-    null = np.empty(n_permutations)
-    for i in range(n_permutations):
-        null[i] = compute(rng.permutation(returns))
 
-    return {
-        "p_value": float(np.mean(null >= actual)),
-        "actual_metric": float(actual),
-        "median_null": float(np.median(null)),
-        "std_null": float(np.std(null)),
-    }
+# ---------------------------------------------------------------------------
+# timing_test
+# ---------------------------------------------------------------------------
+
+def timing_test(
+    positions: pd.Series,
+    asset_returns: pd.Series,
+    n_permutations: int = 2_000,
+    metric: str = "sharpe",
+    periods_per_year: int = 252,
+    random_state: Optional[int] = None,
+) -> Dict[str, float]:
+    """
+    Circular-shift test of the null "the signal's timing is worthless".
+
+    Slides the whole position series to random offsets against the asset's
+    returns. Time in market and trade lengths stay the same; only the timing
+    changes. Gross of costs.
+
+    Args:
+        positions:     Position held DURING each bar (-1..1). Must already be lagged:
+                       a signal from bar t's close belongs on bar t+1.
+        asset_returns: The asset's return over the same bars.
+
+    Returns:
+        dict: p_value, actual_metric, median_null, std_null
+    """
+    compute = _metric_fn(metric, periods_per_year)
+    rng = np.random.default_rng(random_state)
+    both = pd.concat([positions.astype(float), asset_returns], axis=1, join="inner").dropna()
+    n = len(both)
+    if n < 3:
+        raise ValueError("Need at least 3 overlapping bars")
+    pos, rets = both.iloc[:, 0].to_numpy(), both.iloc[:, 1].to_numpy(dtype=float)
+    shifts = rng.integers(1, n, size=n_permutations)
+    null = np.array([compute(np.roll(pos, k) * rets) for k in shifts])
+    return _null_result(null, compute(pos * rets))
 
 
 # ---------------------------------------------------------------------------
@@ -141,70 +203,50 @@ def monte_carlo(
     n_simulations: int = 1_000,
     periods_per_year: int = 252,
     random_state: Optional[int] = None,
+    block_size: Optional[float] = None,
 ) -> pd.DataFrame:
     """
-    Monte Carlo robustness test via return-order shuffling.
+    Block-bootstrap the returns into alternative histories.
 
-    Randomly reorders the actual return series `n_simulations` times to produce
-    alternative equity paths and reports the distribution of Sharpe ratios, max
-    drawdowns, and total returns across those paths.
-
-    The actual strategy path is appended as the last row (simulation_id == -1).
-    After running, print() output shows where the actual strategy falls in the
-    simulated distribution — a genuine edge should sit in the upper percentiles.
+    Shows how much Sharpe, drawdown and total return could have varied. This is
+    a range of outcomes centred on the actual result, not a significance test.
 
     Args:
         source:           vectorbt Portfolio, pd.Series, pd.DataFrame, or np.ndarray.
-        n_simulations:    Number of shuffled paths (default 1 000).
+        n_simulations:    Number of paths (default 1 000).
         periods_per_year: For Sharpe annualisation.
         random_state:     Seed for reproducibility.
+        block_size:       Mean block length in bars (default n ** (1/3)).
 
     Returns:
-        pd.DataFrame with columns:
-            simulation_id   (int, -1 = actual path)
-            sharpe          annualized Sharpe of the path
-            max_drawdown    max peak-to-trough drawdown (negative float)
-            total_return    compounded total return
-
-    Interpretation (rules.md §5):
-        sharpe_pct > 0.80  →  actual Sharpe beats 80% of random paths  (strong edge)
-        sharpe_pct < 0.50  →  strategy offers no path-independent edge  (likely overfit)
+        pd.DataFrame with columns simulation_id (-1 = actual path), sharpe,
+        max_drawdown (negative float), total_return.
     """
     rng = np.random.default_rng(random_state)
     returns = _extract_returns(source)
+    if len(returns) < 2:
+        raise ValueError("Need at least 2 returns")
+    block = _mean_block(len(returns), block_size)
 
-    rows = []
-    for i in range(n_simulations):
-        r = rng.permutation(returns)
-        rows.append({
-            "simulation_id": i,
+    def row(sim_id, r):
+        return {
+            "simulation_id": sim_id,
             "sharpe": _sharpe(r, periods_per_year),
             "max_drawdown": _max_drawdown(r),
             "total_return": _total_return(r),
-        })
+        }
 
-    actual_sharpe = _sharpe(returns, periods_per_year)
-    actual_mdd = _max_drawdown(returns)
-    actual_tr = _total_return(returns)
+    rows = [row(i, _block_sample(returns, rng, block)) for i in range(n_simulations)]
+    actual = row(-1, returns)
+    df = pd.DataFrame(rows + [actual])
+    sims = df[df["simulation_id"] != -1]
 
-    rows.append({
-        "simulation_id": -1,
-        "sharpe": actual_sharpe,
-        "max_drawdown": actual_mdd,
-        "total_return": actual_tr,
-    })
-
-    df = pd.DataFrame(rows)
-    null = df[df["simulation_id"] != -1]
-
-    sharpe_pct = float((null["sharpe"] <= actual_sharpe).mean())
-    mdd_pct = float((null["max_drawdown"] >= actual_mdd).mean())  # higher MDD magnitude is worse
-
+    lo, hi = sims["sharpe"].quantile([0.05, 0.95])
     print(
-        f"[monte_carlo] Actual Sharpe {actual_sharpe:.3f} "
-        f"beats {sharpe_pct:.1%} of {n_simulations} shuffled paths.\n"
-        f"[monte_carlo] Actual MaxDD  {actual_mdd:.2%} "
-        f"is shallower than {mdd_pct:.1%} of shuffled paths."
+        f"[monte_carlo] Sharpe {actual['sharpe']:.3f} (90% range {lo:.3f} to {hi:.3f}); "
+        f"negative in {(sims['sharpe'] < 0).mean():.1%} of {n_simulations} paths.\n"
+        f"[monte_carlo] MaxDD  {actual['max_drawdown']:.2%} "
+        f"(worst 5% of paths: {sims['max_drawdown'].quantile(0.05):.2%} or deeper)."
     )
 
     return df

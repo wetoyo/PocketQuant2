@@ -1,0 +1,10 @@
+[Unit]
+Description=Run the PocketQuant2 Alpaca trader near the close
+
+[Timer]
+# Off the quarter hour, when resolution-alpha is busiest.
+OnCalendar=Mon..Fri 15:37 America/New_York
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target

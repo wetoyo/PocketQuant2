@@ -15,11 +15,13 @@ def prepare_data(df):
     Prepare data for XGBoost model.
     """
     # Create target: 1 if next day's close is higher than today's close, else 0
-    df['Target'] = (df['CLOSE'].shift(-1) > df['CLOSE']).astype(int)
+    next_close = df['CLOSE'].shift(-1)
+    df['Target'] = (next_close > df['CLOSE']).where(next_close.notna())
     
     # Drop the last row as it will have NaN target
     df = df.dropna()
-    
+    df['Target'] = df['Target'].astype(int)
+
     return df
 
 def train_model(df, features):
@@ -31,6 +33,9 @@ def train_model(df, features):
     
     X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42, shuffle=False)
     
+    # Purge the last training row: its label is the first test bar's close
+    X_train, y_train = X_train.iloc[:-1], y_train.iloc[:-1]
+
     model = xgb.XGBClassifier(use_label_encoder=False, eval_metric='logloss')
     model.fit(X_train, y_train)
     

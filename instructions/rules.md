@@ -38,7 +38,7 @@ Raw returns are a poor measure of success.
 
 ## 5. Statistical Robustness
 * **Overfitting Check:** If the strategy has more parameters than it has signal, it is likely overfit.
-* **Monte Carlo Simulations:** Run the strategy against shuffled versions of the historical data to see if the "edge" was just a statistical fluke.
+* **Monte Carlo Simulations:** Block-bootstrap the returns to see how much Sharpe and drawdown could have varied.
 * **P-Value Testing:** Calculate the probability that the strategy's returns occurred by chance.
 * **Sensitivity Analysis:** Vary the input parameters slightly. A robust strategy should not collapse if a moving average is changed from 20 to 21 days.
 

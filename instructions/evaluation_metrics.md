@@ -26,7 +26,7 @@ Standard portfolio performance statistics are retrieved via the `get_stats()` me
 The `calculate_alpha_beta` method in `Backtester` calculates annualized Alpha and Beta against a benchmark ticker. It implements a dynamic sample-size lookback window based on standard error tolerance.
 
 ### The Algorithm and Mathematics
-1.  **Returns Computation**: Price series are converted to percentage returns:
+1.  **Returns Computation**: $P_s$ is the portfolio's value (or the ticker's price with `use_asset_returns=True`), $P_b$ the benchmark's price:
     $$R_s = \frac{P_{s, t} - P_{s, t-1}}{P_{s, t-1}}$$
     $$R_b = \frac{P_{b, t} - P_{b, t-1}}{P_{b, t-1}}$$
 2.  **Initial OLS Regressions**: A preliminary regression on the entire dataset finds the full-sample beta ($\beta_{\text{full}}$), covariance ($\sigma_{s,b}$), and benchmark variance ($\sigma_m^2$):
@@ -44,9 +44,10 @@ The `calculate_alpha_beta` method in `Backtester` calculates annualized Alpha an
 6.  **Annualization**: Alpha is annualized based on the data frequency:
     $$\alpha_{\text{annualized}} = \alpha_{\text{per\_period}} \times \text{periods\_per\_year}$$
     Where `periods_per_year` is defined as:
-    *   Daily (`"D"`): $252$
-    *   Weekly (`"W"`): $52$
-    *   Monthly (`"M"`): $12$
+    *   Daily: $252$ ($365$ if the data includes weekends)
+    *   Weekly: $52$
+    *   Monthly: $12$
+    *   Intraday: bars per day $\times$ trading days
 
 ---
 

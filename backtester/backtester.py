@@ -3,6 +3,23 @@ import vectorbt as vbt
 import yfinance as yf
 from scraper.setup import BaseSetup
 
+# vectorbt defaults to a 365-day year, which inflates the Sharpe of market-hours data
+TRADING_DAYS = 252
+vbt.settings.returns["year_freq"] = f"{TRADING_DAYS} days"
+
+
+def periods_per_year(index: pd.DatetimeIndex) -> float:
+    """Bars in a year for a bar index: 252 stock days, 365 for 7-day markets, and intraday multiples."""
+    bar = pd.Series(index).diff().median()
+    if bar >= pd.Timedelta(days=27):
+        return 12.0
+    if bar >= pd.Timedelta(days=5):
+        return 52.0
+    days = 365 if (index.dayofweek >= 5).any() else TRADING_DAYS
+    bars_per_day = pd.Series(1, index=index).groupby(index.normalize()).size().median()
+    return float(days * bars_per_day)
+
+
 class Backtester(BaseSetup):
     """
     Backtesting class that inherits from BaseSetup.
@@ -26,8 +43,8 @@ class Backtester(BaseSetup):
             # Let's try to fetch from DB/API if empty.
             self._fetch_data()
             
-        combined_df = pd.DataFrame()
-        
+        columns = {}
+
         for ticker, df in self.data.items():
             if df.empty:
                 continue
@@ -47,11 +64,12 @@ class Backtester(BaseSetup):
             
             # Select price column
             if price_col in temp_df.columns:
-                combined_df[ticker] = temp_df[price_col]
+                columns[ticker] = temp_df[price_col]
             else:
                 print(f"Column {price_col} not found for {ticker}. Available: {temp_df.columns.tolist()}")
         
-        return combined_df
+        # Union of all calendars: a ticker is NaN on bars it did not trade
+        return pd.concat(columns, axis=1).sort_index() if columns else pd.DataFrame()
 
     def get_ticker_data(self, ticker):
         """
@@ -176,6 +194,11 @@ class Backtester(BaseSetup):
         entries = entries.loc[common_index]
         exits = exits.loc[common_index]
         
+        # Annualise on real trading time. vectorbt keeps this setting globally.
+        if len(prices) > 1:
+            bar = prices.index.to_series().diff().median()
+            vbt.settings.returns["year_freq"] = bar * periods_per_year(prices.index)
+
         # Run vectorbt backtest
         self.portfolio = vbt.Portfolio.from_signals(
             prices, 
@@ -210,17 +233,20 @@ class Backtester(BaseSetup):
             print("No portfolio available.")
             return None
 
-    def calculate_alpha_beta(self, benchmark_ticker, strategy_ticker, freq="D", error_tolerance=0.20, date_range=None):
+    def calculate_alpha_beta(self, benchmark_ticker, strategy_ticker, freq="D", error_tolerance=0.20, date_range=None,
+                             use_asset_returns=False):
         """
-        Calculate Alpha and Beta against a benchmark using asset returns, with lookback window
+        Calculate Alpha and Beta of the portfolio against a benchmark, with lookback window
         determined by the target relative standard error.
         
         Args:
             benchmark_ticker (str): Ticker symbol for the benchmark (e.g., "QQQ").
-            strategy_ticker (str): Ticker symbol for the strategy asset (e.g., "NVDA").
+            strategy_ticker (str): Portfolio column to evaluate (e.g., "NVDA").
             freq (str): Frequency to resample to for calculation (default "D" for daily). Can be '5min', '15min', etc.
             error_tolerance (float): Target relative standard error for Beta (default 0.20).
             date_range (tuple): Optional (start_date, end_date) to restrict calculation period.
+            use_asset_returns (bool): Measure the ticker itself instead of the portfolio, e.g. to
+                estimate beta over dates before the backtest.
             
         Returns:
             dict: {'beta', 'alpha', 'alpha_per_period', 'n_bars_used', 'required_n', 'beta_full'}
@@ -239,8 +265,18 @@ class Backtester(BaseSetup):
                 print(f"Benchmark {benchmark_ticker} not found in price data.")
                 return None
 
-            strategy_prices = prices_df[strategy_ticker]
-            benchmark_prices = prices_df[benchmark_ticker]
+            if use_asset_returns:
+                strategy_prices = prices_df[strategy_ticker].dropna()
+            else:
+                strategy_prices = self.portfolio.value()
+                if isinstance(strategy_prices, pd.DataFrame):
+                    if strategy_ticker not in strategy_prices.columns:
+                        print(f"{strategy_ticker} is not a column of the portfolio.")
+                        return None
+                    strategy_prices = strategy_prices[strategy_ticker]
+            benchmark_prices = prices_df[benchmark_ticker].dropna()
+            if not use_asset_returns and benchmark_prices.index.tz is not None:
+                benchmark_prices.index = benchmark_prices.index.tz_localize(None)
 
             # --- 2. Apply date range filter ---
             if date_range:
@@ -297,14 +333,8 @@ class Backtester(BaseSetup):
             # --- 9. Alpha per period ---
             alpha_per_period = strat_subset.mean() - beta_final * bench_subset.mean()
 
-            # --- 10. Annualize alpha based on frequency ---
-            freq_to_periods = {
-                "D": 252,
-                "W": 52,
-                "M": 12
-            }
-            periods_per_year = freq_to_periods.get(freq, 252)  # default to daily
-            alpha_annualized = alpha_per_period * periods_per_year
+            # --- 10. Annualize alpha ---
+            alpha_annualized = alpha_per_period * periods_per_year(idx)
 
             return {
                 "beta": beta_final,

@@ -13,7 +13,7 @@ The system supports two data scrapers located in `scraper/api_clients/`:
 *   Uses `auto_adjust=self.adjusted` (default `True` in pipeline, `False` in fetch scripts) and `threads=True` to download data in parallel.
 *   Enforces column names in uppercase: `DATE`, `OPEN`, `HIGH`, `LOW`, `CLOSE`, `VOLUME`, and optional `ADJ CLOSE`.
 *   Includes client-side retry logic with exponential backoff (up to 3 retries).
-*   Handles cleaning via interpolation (`interpolate(method='time')`) and backward filling (`bfill()`) to handle missing bars when `fill_missing=True`.
+*   When `fill_missing=True`, missing bars carry the last close forward with zero volume (`scraper/utils/clean.py`). Never interpolate or backfill prices: both leak the future.
 
 ### B. AlphaVantage Scraper (`StockScraperAV` in [scraper/api_clients/AlphaVantage.py](file:///d:/Files/Code/PocketQuant2/scraper/api_clients/AlphaVantage.py))
 *   Fetches daily and intraday prices.

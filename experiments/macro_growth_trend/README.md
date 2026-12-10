@@ -27,5 +27,5 @@ Macro data (FRED UNRATE and DTB3, Fama-French monthly factors) is read from the 
 ## Caveats
 
 - UNRATE is the current vintage. Revisions are small (mostly seasonal factors), but this is not a true point-in-time test. ALFRED vintages need a FRED API key.
-- The repo's `p_value_test` and `monte_carlo` shuffle the return series. Shuffling leaves mean and std unchanged, so the Sharpe is identical on every path, and neither test can judge a timing strategy. The circular-shift null replaces them here.
+- The repo's `p_value_test` can't judge a timing strategy, so the circular-shift null is used here.
 - It fails the repo's Sharpe > 1.0 gate. It is a drawdown-reduction overlay, not an alpha source in bull-market decades.

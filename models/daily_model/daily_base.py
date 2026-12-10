@@ -77,7 +77,8 @@ def run_backtest():
         benchmark_ticker, 
         ticker, 
         freq="D",
-        date_range=(beta_start, beta_end)  # Only use historical data
+        date_range=(beta_start, beta_end),  # Only use historical data
+        use_asset_returns=True  # the portfolio does not exist yet in this period
     )
     if metrics:
         print(f"Beta: {metrics['beta']:.2f}")

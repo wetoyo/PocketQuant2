@@ -1,16 +1,16 @@
 # Robustness: Statistical Significance Tests
 
-A strategy that passes performance thresholds but fails these tests is likely overfit or lucky. All three utilities live in `backtester/stats.py` and are exported from `backtester/__init__.py`.
+A strategy that passes performance thresholds but fails these tests is likely overfit or lucky. These utilities live in `backtester/stats.py` and are exported from `backtester/__init__.py`.
 
 ```python
-from backtester import p_value_test, monte_carlo, sensitivity_analysis
+from backtester import p_value_test, timing_test, monte_carlo, sensitivity_analysis
 ```
 
 ---
 
 ## A. P-Value Test (rules.md §5)
 
-Shuffles the return series `n_permutations` times and measures how often the shuffled Sharpe meets or beats the actual Sharpe. A low p-value means the edge is unlikely to be a random artefact of path order.
+Tests whether the mean return is really above zero, by block-bootstrapping the returns with their mean removed. Any long-stocks strategy can pass, so also run `timing_test`.
 
 ```python
 result = p_value_test(
@@ -34,33 +34,40 @@ print(f"Null median:   {result['median_null']:.3f}  ±  {result['std_null']:.3f}
 
 ---
 
-## B. Monte Carlo Simulation (rules.md §5)
+## B. Timing Test
 
-Shuffles the returns `n_simulations` times to build a null distribution of Sharpe ratios and max drawdowns. Prints a summary automatically. The actual strategy path is row `simulation_id == -1`.
+Slides the positions to random offsets against the asset's returns. A low p-value means the signal's timing adds something over being in the market just as often.
 
 ```python
-mc_df = monte_carlo(
-    portfolio,
-    n_simulations=1_000,
-    periods_per_year=252,
+result = timing_test(
+    positions,        # position held during each bar, already lagged one bar behind the signal
+    asset_returns,    # the asset's returns over the same bars
     random_state=42,
 )
+```
 
-null_df    = mc_df[mc_df["simulation_id"] != -1]
-actual_row = mc_df[mc_df["simulation_id"] == -1].iloc[0]
+Same p-value thresholds as above.
 
-sharpe_pct = (null_df["sharpe"] <= actual_row["sharpe"]).mean()
-print(f"Actual Sharpe beats {sharpe_pct:.1%} of random paths")
+---
+
+## C. Monte Carlo Simulation (rules.md §5)
+
+Block-bootstraps the returns to show how much the results could have varied. Prints a summary. It centres on the actual result, so it is not a significance test.
+
+```python
+mc_df = monte_carlo(portfolio, n_simulations=1_000, periods_per_year=252, random_state=42)
+sims = mc_df[mc_df["simulation_id"] != -1]
+print(sims[["sharpe", "max_drawdown"]].quantile([0.05, 0.5, 0.95]))
 ```
 
 | Result | Meaning |
 |:---|:---|
-| Actual Sharpe in **top 20%** of paths | Path-independent edge ✅ |
-| Actual Sharpe near **median** of paths | No edge beyond lucky ordering ❌ |
+| 5th-percentile Sharpe > 0 | Holds up across resampled histories ✅ |
+| Many paths with negative Sharpe | Result depends on a few lucky stretches ❌ |
 
 ---
 
-## C. Sensitivity Analysis (rules.md §5)
+## D. Sensitivity Analysis (rules.md §5)
 
 Runs the strategy over a grid of parameter combinations. A robust strategy keeps Sharpe above threshold for all neighbours of the chosen parameters — a single-spike surface is overfit.
 

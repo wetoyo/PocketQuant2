@@ -32,8 +32,11 @@ def model(ticker, start_date, end_date, interval="1d"):
     # Merge raw data with features
     df = pd.merge(df_raw, df_features, on="DATE", how="inner")
     
-    df["target"] = (df["CLOSE"].shift(-1) > df["CLOSE"]).astype(int)
+    # The last bar has no next close, so its label is missing rather than 0
+    next_close = df["CLOSE"].shift(-1)
+    df["target"] = (next_close > df["CLOSE"]).where(next_close.notna())
     df = df.dropna()
+    df["target"] = df["target"].astype(int)
     feature_cols = [
         c for c in df.columns
         if c not in ["DATE", "OPEN", "HIGH", "LOW", "CLOSE", "VOLUME", "target", "TICKER", "INTERVAL"]
@@ -48,9 +51,10 @@ def model(ticker, start_date, end_date, interval="1d"):
 
     split = int(len(X) * 0.8)
 
-    X_train = X.iloc[:split]
+    # Purge the last training row: its label is the first test bar's close
+    X_train = X.iloc[:split - 1]
     X_test  = X.iloc[split:]
-    y_train = y.iloc[:split]
+    y_train = y.iloc[:split - 1]
     y_test  = y.iloc[split:]
 
     model = xgb.XGBClassifier(

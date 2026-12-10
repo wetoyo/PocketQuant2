@@ -16,6 +16,7 @@ PocketQuant2/
 ├── models/               # ML pipelines (XGBoost daily-direction classifier)
 ├── research/             # Feature evaluation tools + the vix_mean_reversion research track
 ├── execution/            # Scheduled fetch scripts (SQLite + DynamoDB) and their logs
+├── live/                 # Alpaca live trader that runs on the Pi (see live/README.md)
 ├── experiments/          # One-off strategy sandboxes and scratch analyses
 ├── tests/                # Main pytest suite
 ├── configs/paths.py      # Central path constants (DATA_RAW, DATABASE_PATH, ...)

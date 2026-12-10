@@ -38,7 +38,7 @@ Follow the steps below in order. Each links to a focused reference file. Do not 
 | File | Purpose |
 |:---|:---|
 | `backtester/backtester.py` | `Backtester` class — all pipeline, signal, and portfolio methods |
-| `backtester/stats.py` | `p_value_test`, `monte_carlo`, `sensitivity_analysis` |
+| `backtester/stats.py` | `p_value_test`, `timing_test`, `monte_carlo`, `sensitivity_analysis` |
 | `instructions/rules.md` | Full rule rationale and thresholds |
 | `instructions/backtesting.md` | `run_backtest` / `from_orders` API reference |
 | `instructions/evaluation_metrics.md` | Alpha/Beta math, feature evaluation, delay decay |

@@ -255,14 +255,14 @@ def main():
     print("\n=== C. Robustness ===")
     gt_pf = pfs["Growth-Trend (AND)"]
     pv = p_value_test(gt_pf, n_permutations=2_000, random_state=42)
-    print(f"Repo p_value_test (return shuffle): p={pv['p_value']:.3f}, Sharpe={pv['actual_metric']:.3f}, "
+    print(f"Repo p_value_test (zero-mean null): p={pv['p_value']:.3f}, Sharpe={pv['actual_metric']:.3f}, "
           f"null median={pv['median_null']:.3f} +/- {pv['std_null']:.4f}")
-    print("  note: shuffling a return series leaves its mean and std unchanged, so Sharpe is identical on every"
-          " path. This test can't judge timing; the shift null below replaces it.")
+    print("  note: this only tests for a nonzero mean return, which any long-stocks rule has. The shift null below"
+          " tests the timing.")
     mc = monte_carlo(gt_pf, n_simulations=1_000, random_state=42)
     null_mc, act = mc[mc.simulation_id != -1], mc[mc.simulation_id == -1].iloc[0]
     dd_pct = (null_mc["max_drawdown"] <= act["max_drawdown"]).mean()
-    print(f"Repo monte_carlo: actual MaxDD {act['max_drawdown']:.1%} is shallower than {dd_pct:.1%} of shuffled paths")
+    print(f"Repo monte_carlo: actual MaxDD {act['max_drawdown']:.1%} is shallower than {dd_pct:.1%} of bootstrap paths")
 
     spy_m = px_m.pct_change()
     tb_m = prices["TBILL"].resample("ME").last().pct_change().reindex(spy_m.index)

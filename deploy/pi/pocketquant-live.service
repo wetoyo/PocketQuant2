@@ -1,0 +1,15 @@
+[Unit]
+Description=PocketQuant2 Alpaca trader (one cycle)
+After=network-online.target time-sync.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=wetoyo
+WorkingDirectory=/home/wetoyo/pocketquant2
+ExecStart=/usr/bin/python3 -m live.run --execute
+TimeoutStartSec=600
+# Yield to resolution-alpha.
+Nice=10
+LimitAS=512M
+NoNewPrivileges=yes

@@ -524,8 +524,8 @@ def main():
     mc = monte_carlo(pd.Series(res["net"], index=idx), n_simulations=500, random_state=42)
     mc_act = mc[mc.simulation_id == -1].iloc[0]
     mc_pct = (mc[mc.simulation_id != -1]["sharpe"] <= mc_act["sharpe"]).mean()
-    print(f"  repo p_value_test (return shuffle): p={pv['p_value']:.3f}; monte_carlo Sharpe pct {mc_pct:.0%} "
-          "(return shuffles keep mean/std, so Sharpe is unchanged by construction; uninformative here)")
+    print(f"  repo p_value_test (zero-mean null): p={pv['p_value']:.3f}; monte_carlo Sharpe pct {mc_pct:.0%} "
+          "(bootstrap paths centre on the actual Sharpe, so about 50% is expected)")
 
     # ── 7. exposures ───────────────────────────────────────────────────────
     mk = data["daily"][["SPY", "SOXX"]].pct_change()

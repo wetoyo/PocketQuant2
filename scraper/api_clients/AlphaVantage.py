@@ -12,6 +12,7 @@ from datetime import datetime, timedelta
 root = Path(__file__).parent.parent.parent  # project_root
 sys.path.append(str(root))
 from configs.paths import DATA_RAW, DATA_PROCESSED
+from scraper.utils.clean import fill_gaps
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 
@@ -149,8 +150,7 @@ class StockScraperAV:
             df["DATE"] = pd.to_datetime(df["DATE"]).dt.tz_localize(None)
             df.set_index("DATE", inplace=True)
             if self.fill_missing:
-                df.interpolate(method='time', inplace=True)
-                df.bfill(inplace=True)
+                df = fill_gaps(df.sort_index())
             df.reset_index(inplace=True)
             # Add INTERVAL column for database storage
             df["INTERVAL"] = self.interval

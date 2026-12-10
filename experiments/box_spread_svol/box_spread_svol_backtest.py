@@ -421,9 +421,8 @@ def main():
           f"null median={pv['median_null']:.3f} ± {pv['std_null']:.3f}   "
           f"{'PASS (<0.05)' if pv['p_value'] < 0.05 else 'FAIL'}")
 
-    print("  NOTE: Sharpe and total-return are invariant to return-order permutation,")
-    print("        so this shuffle test is degenerate here (null std ~ 0). Treated as")
-    print("        non-informative; see block-bootstrap + sensitivity grid instead.")
+    print("  NOTE: tests for a nonzero mean return only; the block bootstrap below")
+    print("        compares against plain SVOL.")
 
     mc = monte_carlo(res["returns"], n_simulations=2_000,
                      periods_per_year=TRADING_DAYS, random_state=42)
@@ -431,7 +430,7 @@ def main():
     act = mc[mc.simulation_id == -1].iloc[0]
     ddp = (null["max_drawdown"] >= act["max_drawdown"]).mean()
     print(f"[monte carlo]  actual path MaxDD {act['max_drawdown']:.1%} is shallower than "
-          f"{ddp:.1%} of order-shuffled paths (path-ordering drawdown check)")
+          f"{ddp:.1%} of bootstrap paths")
 
     # ── block bootstrap: does the Sharpe edge survive resampling? ────────
     # Resample the SAME block indices from both return series so the
