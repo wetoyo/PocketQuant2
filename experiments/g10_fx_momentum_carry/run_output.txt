@@ -1,0 +1,53 @@
+Monthly spot 1971-01-31 -> 2026-11-30; rates last: USD 2026-11-30, EUR 2026-11-30, JPY 2026-11-30, GBP 2026-11-30, CAD 2026-11-30, CHF 2026-11-30, AUD 2026-11-30, NZD 2026-11-30, SEK 2026-11-30, NOK 2026-11-30
+Currencies with a return each year-start: 1980:6, 1985:8, 1987:8, 1999:9, 2010:9, 2026:9
+
+=== 1. In-sample 1987-2009, net of costs (monthly; Sharpe of excess returns) ===
+                   CAGR    Vol  Sharpe  MaxDD      t
+XS carry          0.058  0.083   0.726 -0.306  2.812
+XS mom L=1        0.012  0.085   0.182 -0.238  0.902
+TS mom L=1        0.034  0.057   0.611 -0.135  2.866
+XS mom L=3        0.025  0.082   0.342 -0.213  1.847
+TS mom L=3        0.029  0.058   0.517 -0.130  2.502
+XS mom L=6        0.015  0.090   0.215 -0.170  1.307
+TS mom L=6        0.030  0.063   0.507 -0.124  2.478
+XS mom L=12       0.019  0.091   0.256 -0.234  1.262
+TS mom L=12       0.034  0.065   0.539 -0.162  2.359
+Short-USD basket  0.025  0.076   0.366 -0.327  1.478
+Lookbacks chosen on IS only: {'XS mom': 3, 'TS mom': 1}
+
+=== 2. Chosen strategies: IS 1987-2009 vs OOS 2010-2026 (net) ===
+  [IS ] XS carry                         CAGR  5.81%  Vol  8.3%  Sharpe  0.73  MaxDD -30.6%  NW t  2.81 (p 0.002)  repo p 0.005  alpha vs USD basket  5.34% (t  2.51, beta  0.24)  placebo p 0.005  cost/yr 0.31%
+  [OOS] XS carry                         CAGR  0.82%  Vol  6.5%  Sharpe  0.16  MaxDD -19.4%  NW t  0.76 (p 0.224)  repo p 0.213  alpha vs USD basket  1.44% (t  1.08, beta  0.27)  placebo p 0.256  cost/yr 0.27%
+  [IS ] XS mom L=3                       CAGR  2.51%  Vol  8.2%  Sharpe  0.34  MaxDD -21.3%  NW t  1.85 (p 0.032)  repo p 0.027  alpha vs USD basket  2.69% (t  1.66, beta  0.05)  placebo p 0.156  cost/yr 1.00%
+  [OOS] XS mom L=3                       CAGR -4.24%  Vol  6.9%  Sharpe -0.60  MaxDD -59.1%  NW t -2.63 (p 0.996)  repo p 1.000  alpha vs USD basket -4.16% (t -2.63, beta -0.05)  placebo p 0.948  cost/yr 1.12%
+  [IS ] TS mom L=1                       CAGR  3.36%  Vol  5.7%  Sharpe  0.61  MaxDD -13.5%  NW t  2.87 (p 0.002)  repo p 0.001  alpha vs USD basket  3.32% (t  2.51, beta  0.05)  cost/yr 0.66%
+  [OOS] TS mom L=1                       CAGR -2.35%  Vol  5.7%  Sharpe -0.39  MaxDD -33.7%  NW t -1.69 (p 0.955)  repo p 0.965  alpha vs USD basket -2.17% (t -1.63, beta  0.03)  cost/yr 0.76%
+  [IS ] 50/50 carry + XS mom L=3         CAGR  4.36%  Vol  6.3%  Sharpe  0.71  MaxDD -19.1%  NW t  3.36 (p 0.000)  repo p 0.002  alpha vs USD basket  4.08% (t  3.19, beta  0.14)  cost/yr 0.59%
+  [OOS] 50/50 carry + XS mom L=3         CAGR -1.54%  Vol  4.3%  Sharpe -0.34  MaxDD -33.9%  NW t -1.44 (p 0.925)  repo p 0.941  alpha vs USD basket -1.29% (t -1.27, beta  0.11)  cost/yr 0.62%
+  [IS ] Short-USD basket (benchmark)     CAGR  2.52%  Vol  7.6%  Sharpe  0.37  MaxDD -32.7%  NW t  1.48
+  [OOS] Short-USD basket (benchmark)     CAGR -1.82%  Vol  7.8%  Sharpe -0.20  MaxDD -38.4%  NW t -0.91
+
+=== 3. OOS information only (not used for any choice) ===
+              CAGR  Sharpe  MaxDD      t
+XS carry     0.008   0.157 -0.194  0.760
+XS mom L=1  -0.044  -0.654 -0.533 -2.581
+TS mom L=1  -0.024  -0.391 -0.337 -1.693
+XS mom L=3  -0.042  -0.595 -0.591 -2.629
+TS mom L=3  -0.022  -0.353 -0.374 -1.533
+XS mom L=6  -0.031  -0.474 -0.454 -2.081
+TS mom L=6  -0.013  -0.191 -0.267 -0.821
+XS mom L=12 -0.021  -0.293 -0.346 -1.285
+TS mom L=12 -0.012  -0.174 -0.230 -0.774
+OOS sub-period Sharpe:
+                          2010-2017  2018-2026
+XS carry                       0.02       0.35
+XS mom L=3                    -0.42      -0.78
+TS mom L=1                    -0.36      -0.42
+50/50 carry + XS mom L=3      -0.30      -0.40
+  spot cost    0 bp: XS carry 0.17, XS mom L=3 -0.46, TS mom L=1 -0.28, 50/50 carry + XS mom L=3 -0.23
+  spot cost    5 bp: XS carry 0.16, XS mom L=3 -0.60, TS mom L=1 -0.39, 50/50 carry + XS mom L=3 -0.34
+  spot cost   10 bp: XS carry 0.15, XS mom L=3 -0.73, TS mom L=1 -0.50, 50/50 carry + XS mom L=3 -0.45
+  spot cost   20 bp: XS carry 0.13, XS mom L=3 -0.99, TS mom L=1 -0.73, 50/50 carry + XS mom L=3 -0.67
+Latest weights (decided 2026-11-30): {'XS carry': {'JPY': -0.333, 'CHF': -0.333, 'AUD': 0.333, 'SEK': -0.333, 'NOK': 0.333}, 'XS mom L=3': {'JPY': 0.333, 'CAD': 0.333, 'AUD': -0.333, 'NZD': -0.333, 'SEK': -0.333}, 'TS mom L=1': {'EUR': -0.111, 'JPY': -0.111, 'GBP': -0.111, 'CAD': -0.111, 'CHF': -0.111, 'AUD': -0.111, 'NZD': -0.111, 'SEK': -0.111, 'NOK': -0.111}, '50/50 carry + XS mom L=3': {'CAD': 0.167, 'CHF': -0.167, 'NZD': -0.167, 'SEK': -0.333, 'NOK': 0.167}}
+
+wrote /home/user/pocketquant2/experiments/g10_fx_momentum_carry/results/results.json

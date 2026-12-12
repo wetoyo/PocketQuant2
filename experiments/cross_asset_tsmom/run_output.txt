@@ -1,0 +1,75 @@
+Daily NASDAQ (+1% div) and synthetic 10y UST TR (-0.10% fee) 1971-02-08 -> 2026-11-30; asset vols NASDAQ 20.3%, UST10 7.7%
+
+=== 1. In-sample 1972-1999: lookback grid (net, Sharpe over T-bills) ===
+    long/flat  long/short
+1        0.80        0.82
+3        0.44        0.41
+6        0.38        0.31
+9        0.41        0.38
+12       0.54        0.61
+Lookback chosen on IS only (long/short): L = 1 months
+
+=== 2. IS vs OOS (net of costs) ===
+[IS] 1972-03-01 -> 1999-12-31
+  TSMOM long/short               CAGR  20.7%  Vol 16.2%  Sharpe(ex)  0.82  MaxDD -37.3%  Calmar  0.56  NW t  3.64  alpha vs 60/40 13.93% (t  3.69, beta -0.13)  repo p 0.001  dSharpe vs 60/40 +0.29 (boot p 0.197)
+  TSMOM long/flat                CAGR  16.7%  Vol 11.4%  Sharpe(ex)  0.80  MaxDD -22.6%  Calmar  0.74  NW t  3.60  alpha vs 60/40  5.40% (t  2.66, beta  0.70)  repo p 0.001  dSharpe vs 60/40 +0.27 (boot p 0.102)
+  60/40 Nasdaq/UST10             CAGR  12.4%  Vol 10.0%  Sharpe(ex)  0.53  MaxDD -41.1%  Calmar  0.30  NW t  2.24
+  Buy & hold NASDAQ              CAGR  14.6%  Vol 14.9%  Sharpe(ex)  0.52  MaxDD -59.2%  Calmar  0.25  NW t  2.18
+  Buy & hold UST10               CAGR   8.5%  Vol  7.7%  Sharpe(ex)  0.20  MaxDD -20.2%  Calmar  0.42  NW t  0.94
+[OOS] 2000-01-03 -> 2026-11-30
+  TSMOM long/short               CAGR  -1.2%  Vol 15.8%  Sharpe(ex) -0.12  MaxDD -56.2%  Calmar -0.02  NW t -0.67  alpha vs 60/40 -0.95% (t -0.33, beta -0.16)  repo p 0.752  dSharpe vs 60/40 -0.54 (boot p 0.968)
+  TSMOM long/flat                CAGR   4.6%  Vol 10.3%  Sharpe(ex)  0.29  MaxDD -26.3%  Calmar  0.17  NW t  1.64  alpha vs 60/40  1.53% (t  0.86, beta  0.24)  repo p 0.048  dSharpe vs 60/40 -0.13 (boot p 0.751)
+  60/40 Nasdaq/UST10             CAGR   7.3%  Vol 14.5%  Sharpe(ex)  0.42  MaxDD -49.7%  Calmar  0.15  NW t  2.41
+  Buy & hold NASDAQ              CAGR   8.0%  Vol 25.0%  Sharpe(ex)  0.35  MaxDD -77.4%  Calmar  0.10  NW t  2.06
+  Buy & hold UST10               CAGR   3.7%  Vol  7.7%  Sharpe(ex)  0.25  MaxDD -27.3%  Calmar  0.13  NW t  1.33
+
+=== 3. OOS timing placebo: circular shifts of the monthly signs (1000 draws, vol sizing kept) ===
+  TSMOM long/short: OOS Sharpe -0.12 vs shifted-signal median 0.00 (95th pct 0.29); p=0.773
+  TSMOM long/flat: OOS Sharpe 0.29 vs shifted-signal median 0.37 (95th pct 0.58); p=0.779
+
+=== 4. OOS information only (not used for any choice) ===
+OOS Sharpe by lookback:
+    long/flat  long/short
+1        0.29       -0.12
+3        0.51        0.20
+6        0.41        0.10
+9        0.57        0.33
+12       0.49        0.24
+OOS sub-period Sharpe:
+                  2000-2009  2010-2019  2020-2026
+TSMOM long/short       0.00      -0.22      -0.15
+TSMOM long/flat        0.28       0.56      -0.04
+60/40                 -0.01       1.15       0.54
+OOS calendar-year returns:
+     TSMOM long/short TSMOM long/flat   60/40
+date                                         
+2000            -6.4%            2.8%  -18.1%
+2001            14.4%            9.3%   -8.5%
+2002             5.9%            6.8%  -13.5%
+2003            18.2%           18.1%   29.5%
+2004             5.9%            8.4%    8.3%
+2005           -24.1%          -12.1%    2.8%
+2006            21.4%           11.9%    7.4%
+2007            -7.3%            5.3%   11.3%
+2008             3.2%            2.4%  -18.5%
+2009            -6.3%            0.5%   21.4%
+2010             0.5%           10.4%   14.7%
+2011             8.3%           15.6%    6.9%
+2012             2.1%            5.5%   11.6%
+2013             8.5%           10.0%   18.2%
+2014           -26.5%           -1.0%   13.3%
+2015           -23.2%          -10.3%    5.0%
+2016             8.1%            5.9%    5.5%
+2017            17.7%           24.8%   18.2%
+2018            -1.3%           -1.2%   -1.1%
+2019           -21.9%            2.8%   25.5%
+2020             8.7%           15.6%   32.5%
+2021            11.6%            8.6%   11.6%
+2022            -2.4%          -15.9%  -25.5%
+2023            -7.3%            6.1%   27.3%
+2024            -6.7%            0.3%   16.8%
+2025            16.6%           17.8%   16.7%
+2026           -21.7%          -13.9%    3.5%
+Latest long/short weights (decided 2026-11-30): {'NASDAQ': -0.36, 'UST10': 1.43}
+
+wrote /home/user/pocketquant2/experiments/cross_asset_tsmom/results/results.json
