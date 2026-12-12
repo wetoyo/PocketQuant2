@@ -1,0 +1,30 @@
+trades opened 2021-04-22 .. 2026-11-10 (2029)
+mean DVOL 59.0, mean forward RV 50.4, mean DVOL-RV 8.6 vol pts
+
+In-sample gate scan (vol-swap P&L after the 2-pt cost):
+  gate  None: n 1166, mean +10.15 pts, NW t +5.29, monthly Sharpe 2.12
+  gate   0.0: n  967, mean +10.09 pts, NW t +5.06, monthly Sharpe 2.09
+  gate   5.0: n  812, mean +10.05 pts, NW t +4.81, monthly Sharpe 2.13
+  gate  10.0: n  627, mean +10.12 pts, NW t +4.14, monthly Sharpe 2.12
+picked gate: 5.0
+
+              period   rule  payoff    n  mean_volpts   nw_t     p   hit   worst  monthly_sharpe
+ IS 2021-04..2024-06 always volswap 1166       10.153  5.292 0.000 0.729 -30.006           2.116
+ IS 2021-04..2024-06 always varswap 1166        7.538  4.348 0.000 0.729 -39.550           1.776
+ IS 2021-04..2024-06  vrp>5 volswap  812       10.050  4.815 0.000 0.725 -30.006           2.131
+ IS 2021-04..2024-06  vrp>5 varswap  812        7.667  4.235 0.000 0.725 -39.550           1.882
+OOS 2024-07..2026-11 always volswap  863        1.859  0.930 0.176 0.635 -47.816           0.462
+OOS 2024-07..2026-11 always varswap  863       -0.376 -0.170 0.568 0.635 -78.341          -0.070
+OOS 2024-07..2026-11  vrp>5 volswap  460       -1.350 -0.490 0.688 0.513 -47.816          -0.311
+OOS 2024-07..2026-11  vrp>5 varswap  460       -4.158 -1.306 0.904 0.513 -78.341          -0.797
+
+OOS gate value vs same average exposure, NW t = -2.32
+
+Vol-swap P&L by year opened (always sell):
+      count   mean
+2021    254  18.73
+2022    365  10.75
+2023    365   4.73
+2024    366   6.53
+2025    365   2.59
+2026    314  -0.96
