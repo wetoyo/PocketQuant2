@@ -1,0 +1,45 @@
+NASDAQCOM daily returns 1987-02-02 -> 2026-12-10 (10042 days); BAA10Y 1986-01-02 -> 2026-12-10; DTB3 cash; 1%/yr assumed dividend; cost 10 bp per round trip
+
+=== 1. In-sample (1987-2005) after costs; rule picked by excess Sharpe ===
+  Buy & hold               CAGR  10.6%  Vol 23.5%  Sharpe(ex)  0.35  MaxDD -77.4%  Calmar  0.14
+  MA63                     CAGR   5.7%  Vol 14.6%  Sharpe(ex)  0.14  MaxDD -44.3%  Calmar  0.13  in  52%  switches 302 (15.9/yr)
+  MA126                    CAGR   6.8%  Vol 14.1%  Sharpe(ex)  0.22  MaxDD -37.8%  Calmar  0.18  in  53%  switches 223 (11.8/yr)
+  MA252                    CAGR   9.2%  Vol 13.2%  Sharpe(ex)  0.39  MaxDD -31.9%  Calmar  0.29  in  54%  switches 175 (9.2/yr)
+  CHG21                    CAGR   5.9%  Vol 14.9%  Sharpe(ex)  0.15  MaxDD -32.2%  Calmar  0.18  in  53%  switches 498 (26.3/yr)
+Chosen on IS only: MA252 (IS Sharpe 0.39)
+
+=== 2. Performance and significance ===
+[IS] 1987-02-02 -> 2005-12-30
+  Gate MA252               CAGR   9.2%  Vol 13.2%  Sharpe(ex)  0.39  MaxDD -31.9%  Calmar  0.29  in  54%  switches 175 (9.2/yr)
+  Buy & hold (+1% div)     CAGR  10.6%  Vol 23.5%  Sharpe(ex)  0.35  MaxDD -77.4%  Calmar  0.14
+  Gate MA252 price-only    CAGR   8.6%  Vol 13.2%  Sharpe(ex)  0.35  MaxDD -32.0%  Calmar  0.27  in  54%  switches 175 (9.2/yr)
+  Buy & hold price-only    CAGR   9.5%  Vol 23.5%  Sharpe(ex)  0.31  MaxDD -77.9%  Calmar  0.12
+  daily strategy - B&H: mean -1.28 bp, NW t=-0.74 (one-sided p=0.771)
+  NASDAQ excess on in-days +4.12 bp vs out-days +2.37 bp; NW t of difference=0.40 (one-sided p=0.346)
+  circular-shift placebo (>=1y shifts, gross): Sharpe 0.42 vs null median 0.25, 95th 0.50; p=0.125; repo timing_test p=0.158
+  Sharpe gate - B&H = +0.03 (90% CI -0.35..+0.39), bootstrap one-sided p=0.469
+[OOS] 2006-01-03 -> 2026-12-10
+  Gate MA252               CAGR   7.5%  Vol 12.5%  Sharpe(ex)  0.50  MaxDD -29.7%  Calmar  0.25  in  57%  switches 87 (4.2/yr)
+  Buy & hold (+1% div)     CAGR  13.1%  Vol 22.1%  Sharpe(ex)  0.59  MaxDD -55.0%  Calmar  0.24
+  Gate MA252 price-only    CAGR   6.9%  Vol 12.5%  Sharpe(ex)  0.46  MaxDD -30.4%  Calmar  0.23  in  57%  switches 87 (4.2/yr)
+  Buy & hold price-only    CAGR  11.9%  Vol 22.1%  Sharpe(ex)  0.54  MaxDD -55.6%  Calmar  0.21
+  daily strategy - B&H: mean -2.65 bp, NW t=-1.99 (one-sided p=0.977)
+  NASDAQ excess on in-days +4.53 bp vs out-days +5.97 bp; NW t of difference=-0.40 (one-sided p=0.655)
+  circular-shift placebo (>=1y shifts, gross): Sharpe 0.52 vs null median 0.42, 95th 0.77; p=0.370; repo timing_test p=0.362
+  Sharpe gate - B&H = -0.08 (90% CI -0.41..+0.21), bootstrap one-sided p=0.695
+
+=== 3. OOS robustness (information only; nothing here was used to choose) ===
+  OOS MA63                 CAGR   6.5%  Vol 13.0%  Sharpe(ex)  0.41  MaxDD -42.8%  Calmar  0.15  in  57%  switches 261 (12.5/yr)
+  OOS MA126                CAGR   7.6%  Vol 12.5%  Sharpe(ex)  0.51  MaxDD -39.8%  Calmar  0.19  in  57%  switches 136 (6.5/yr)
+  OOS MA252                CAGR   7.5%  Vol 12.5%  Sharpe(ex)  0.50  MaxDD -29.7%  Calmar  0.25  in  57%  switches 87 (4.2/yr)
+  OOS CHG21                CAGR   7.6%  Vol 13.0%  Sharpe(ex)  0.49  MaxDD -38.9%  Calmar  0.19  in  55%  switches 405 (19.4/yr)
+  cost  0 bp RT: CAGR 7.8%  Sharpe(ex) 0.52
+  cost 10 bp RT: CAGR 7.5%  Sharpe(ex) 0.50
+  cost 20 bp RT: CAGR 7.3%  Sharpe(ex) 0.49
+  cost 40 bp RT: CAGR 6.9%  Sharpe(ex) 0.45
+  OOS lag 2 (H.15 delay)   CAGR   8.5%  Vol 12.6%  Sharpe(ex)  0.57  MaxDD -28.3%  Calmar  0.30  in  57%  switches 87 (4.2/yr)
+  2006-2012: gate CAGR 2.4% Sharpe 0.12 MaxDD -30% | B&H CAGR 5.7% Sharpe 0.28 MaxDD -55%
+  2013-2019: gate CAGR 13.8% Sharpe 1.23 MaxDD -10% | B&H CAGR 18.0% Sharpe 1.10 MaxDD -23%
+  2020-2026: gate CAGR 6.8% Sharpe 0.31 MaxDD -28% | B&H CAGR 16.0% Sharpe 0.60 MaxDD -36%
+
+wrote /home/user/pocketquant2/experiments/credit_spread_gate/results.json
