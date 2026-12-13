@@ -1,0 +1,73 @@
+NASDAQCOM daily returns 1971-03-01 -> 2026-12-11 (14066 days); DTB3 cash; 1%/yr assumed dividend; cost 10 bp per round trip
+
+No-trade weekdays (NaN or missing rows) matched to the rule-based NYSE calendar: 475 (Washington's Birthday: 56, Good Friday: 56, Memorial Day: 56, Independence Day: 56, Labor Day: 56, Thanksgiving: 56, Christmas: 55, New Year's Day: 47, Martin Luther King Jr. Day: 29, Juneteenth: 5, Election Day: 3)
+No-trade weekdays EXCLUDED (not scheduled holidays): 15
+    1972-12-28 Thu
+    1973-01-25 Thu
+    1977-07-14 Thu
+    1985-09-27 Fri
+    1994-04-27 Wed
+    2001-09-11 Tue
+    2001-09-12 Wed
+    2001-09-13 Thu
+    2001-09-14 Fri
+    2004-06-11 Fri
+    2007-01-02 Tue
+    2012-10-29 Mon
+    2012-10-30 Tue
+    2018-12-05 Wed
+    2025-01-09 Thu
+Scheduled holidays with a stale (unchanged) FRED price, treated as closed: ['2019-04-19']
+Scheduled holidays on which the data show real trading: 0 []
+Rule-based holidays inside the sample: 474; found as closures in the data: 474
+
+=== 1. Mean daily excess return (NASDAQ - T-bill, +1% div), flagged days vs all other days ===
+  [IS] pre :  231 days, mean  +29.4 bp vs others  +2.4 bp; diff NW t=5.60 (one-sided p=0.0000); hit rate 73% vs 55%
+  [IS] post:  231 days, mean   -7.4 bp vs others  +3.6 bp; diff NW t=-1.61 (one-sided p=0.9467); hit rate 48% vs 56%
+  [OOS] pre :  243 days, mean  +10.6 bp vs others  +3.2 bp; diff NW t=0.90 (one-sided p=0.1830); hit rate 59% vs 54%
+  [OOS] post:  243 days, mean   +0.8 bp vs others  +3.6 bp; diff NW t=-0.25 (one-sided p=0.5978); hit rate 52% vs 54%
+
+=== 2. In-sample (1971-1999) after costs; variant picked by excess Sharpe ===
+  pre                        CAGR   8.6%  Vol  2.1%  Sharpe(ex)  0.75  MaxDD  -3.6%  8.0 days/yr
+  pre+post                   CAGR   7.9%  Vol  3.6%  Sharpe(ex)  0.27  MaxDD  -9.0%  16.0 days/yr
+Chosen on IS only: pre
+
+=== 3. Performance and significance (chosen variant) ===
+[IS] 1971-03-01 -> 1999-12-31
+  pre strategy               CAGR   8.6%  Vol  2.1%  Sharpe(ex)  0.75  MaxDD  -3.6%  8.0 days/yr
+  pre price-only             CAGR   8.6%  Vol  2.1%  Sharpe(ex)  0.73  MaxDD  -3.6%  8.0 days/yr
+  Buy & hold (+1% div)       CAGR  14.8%  Vol 14.6%  Sharpe(ex)  0.55  MaxDD -59.2%
+  flagged-minus-other daily excess: +27.1 bp, NW t=5.60 (p=0.0000)
+  random-day placebo (5000 draws, same days per year, gross): mean +29.4 bp vs null median +3.4, 95th +12.7; p=0.0002; repo timing_test p=0.0005
+[OOS] 2000-01-03 -> 2026-11-30
+  pre strategy               CAGR   2.0%  Vol  3.9%  Sharpe(ex)  0.01  MaxDD -12.6%  9.0 days/yr
+  pre price-only             CAGR   2.0%  Vol  3.9%  Sharpe(ex)  0.01  MaxDD -12.6%  9.0 days/yr
+  Buy & hold (+1% div)       CAGR   8.0%  Vol 25.0%  Sharpe(ex)  0.35  MaxDD -77.4%
+  flagged-minus-other daily excess: +7.4 bp, NW t=0.90 (p=0.1830)
+  random-day placebo (5000 draws, same days per year, gross): mean +10.6 bp vs null median +3.7, 95th +19.7; p=0.2372; repo timing_test p=0.1699
+
+=== 4. OOS robustness (information only; nothing here was used to choose) ===
+  OOS pre                    CAGR   2.0%  Vol  3.9%  Sharpe(ex)  0.01  MaxDD -12.6%  9.0 days/yr
+  OOS pre+post               CAGR   1.9%  Vol  6.5%  Sharpe(ex)  0.02  MaxDD -31.8%  18.1 days/yr
+  cost  0 bp RT: CAGR 2.91%  Sharpe(ex) 0.24
+  cost 10 bp RT: CAGR 1.98%  Sharpe(ex) 0.01
+  cost 20 bp RT: CAGR 1.07%  Sharpe(ex) -0.21
+  cost 40 bp RT: CAGR -0.75%  Sharpe(ex) -0.66
+  2000-2012: pre-holiday +4.7 bp vs +0.1 bp, NW t=0.30
+  2013-2026: pre-holiday +16.0 bp vs +6.1 bp, NW t=1.32
+  OOS pre-holiday excess return by holiday:
+                             n  mean_bp   hit
+h                                            
+Christmas                   26    38.10  0.69
+Good Friday                 27    57.87  0.78
+Independence Day            27    17.62  0.63
+Juneteenth                   5    55.55  0.80
+Labor Day                   27   -13.26  0.52
+Martin Luther King Jr. Day  27     2.95  0.59
+Memorial Day                27    21.22  0.63
+New Year's Day              23   -43.12  0.26
+Thanksgiving                27    27.41  0.70
+Washington's Birthday       27   -28.21  0.41
+  NASDAQ lag-1 autocorrelation of daily returns: 1971-1989 +0.30, 1990-1999 +0.11, 2000-2012 -0.05, 2013-2026 -0.11
+
+wrote /home/user/pocketquant2/experiments/pre_holiday_nasdaq/results.json
