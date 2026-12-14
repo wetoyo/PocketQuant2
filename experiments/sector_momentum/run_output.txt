@@ -1,0 +1,52 @@
+Sector SPDRs month-end total returns 1999-01-31 -> 2026-11-30 (335 months); cost 10 bp per side; Sharpe over DTB3, 12 periods/yr
+
+=== 1. In-sample (holding 2000-02..2012-12) net excess Sharpe, lookback L x top k ===
+top k        2     3     4
+L months                  
+3         0.15  0.23  0.25
+6         0.17  0.20  0.22
+12        0.21  0.17  0.15
+  EW-9 IS Sharpe 0.25; SPY IS Sharpe 0.07
+Chosen on IS only: L = 3 months, top k = 4 (IS Sharpe 0.25)
+
+=== 2. Performance (net) ===
+[IS] holding 2000-02-29 -> 2012-12-31 (155 months)
+  Top-4 momentum L=3         CAGR   4.9%  Vol 14.7%  Sharpe(ex)  0.25  MaxDD -42.6%  turnover 7.8x/yr
+  Equal weight 9 (monthly)   CAGR   4.8%  Vol 15.6%  Sharpe(ex)  0.25  MaxDD -49.2%  turnover 0.32x/yr
+  SPY buy & hold             CAGR   2.0%  Vol 15.9%  Sharpe(ex)  0.07  MaxDD -50.8%
+  Sharpe strat - EW = +0.01 (90% CI -0.16..+0.17), bootstrap one-sided p=0.510
+  monthly net strat - EW: mean -0.9 bp, NW t=-0.07 (p=0.528)
+  alpha vs SPY +2.80%/yr beta 0.81 NW t=1.38 (p=0.083); alpha vs EW +0.42%/yr t=0.27
+  repo p_value_test on strat excess: p=0.2044
+  break-even cost per side vs EW: 9 bp
+[OOS] holding 2013-01-31 -> 2026-11-30 (167 months)
+  Top-4 momentum L=3         CAGR  10.3%  Vol 13.8%  Sharpe(ex)  0.65  MaxDD -18.9%  turnover 7.6x/yr
+  Equal weight 9 (monthly)   CAGR  13.1%  Vol 13.7%  Sharpe(ex)  0.83  MaxDD -23.6%  turnover 0.29x/yr
+  SPY buy & hold             CAGR  14.4%  Vol 14.1%  Sharpe(ex)  0.90  MaxDD -23.9%
+  Sharpe strat - EW = -0.19 (90% CI -0.41..-0.01), bootstrap one-sided p=0.957
+  monthly net strat - EW: mean -21.0 bp, NW t=-1.70 (p=0.956)
+  alpha vs SPY -1.57%/yr beta 0.83 NW t=-0.87 (p=0.807); alpha vs EW -1.55%/yr t=-1.07
+  repo p_value_test on strat excess: p=0.0025
+  break-even cost per side vs EW: n/a (no gross edge over EW)
+
+=== 3. OOS placebo: 4 random sectors each month (2000 draws, gross) ===
+  actual gross excess Sharpe 0.70 vs placebo median 0.79, 95th pct 0.95; p=0.8366
+
+=== 4. OOS robustness (information only, nothing here chose anything) ===
+  OOS net excess Sharpe, every grid point:
+top k        2     3     4
+L months                  
+3         0.54  0.59  0.65
+6         0.80  0.83  0.79
+12        0.68  0.88  0.88
+  EW-9 OOS Sharpe 0.83; SPY 0.90
+  IS-vs-OOS grid rank corr -0.28
+  cost  0 bp/side: CAGR 11.2%  Sharpe 0.70
+  cost 10 bp/side: CAGR 10.3%  Sharpe 0.65
+  cost 25 bp/side: CAGR 9.1%  Sharpe 0.56
+  cost 50 bp/side: CAGR 7.0%  Sharpe 0.43
+  2013-2019: strat CAGR 11.7% Sharpe 0.98 | EW 13.2% / 1.14 | SPY 14.6% / 1.22
+  2020-2026: strat CAGR 8.9% Sharpe 0.43 | EW 13.0% / 0.65 | SPY 14.2% / 0.70
+  share of OOS months each sector was held: XLK 63%, XLY 50%, XLV 48%, XLF 48%, XLI 44%, XLU 43%, XLB 37%, XLE 35%, XLP 33%
+
+wrote /home/user/pocketquant2/experiments/sector_momentum/results/results.json
