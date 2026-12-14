@@ -1,0 +1,46 @@
+Synthetic 10y UST total return (minus 0.10%/yr fee) 1962-01-03 -> 2026-11-30; cash DTB3; 5 bp per switch; signal lag 2 rows (spread through t-2)
+
+=== 1. In-sample net excess Sharpe by rule (selection window 1967-1999; 1962-1999 for info) ===
+  gt0.0                      CAGR  8.85%  Vol  6.6%  Sharpe(ex)  0.30  MaxDD -14.3%  in-market  87%  switches/yr 2.2   [1962-99 Sharpe 0.25]
+  gt0.5                      CAGR  8.98%  Vol  6.3%  Sharpe(ex)  0.33  MaxDD -14.3%  in-market  77%  switches/yr 3.2   [1962-99 Sharpe 0.31]
+  gt1.0                      CAGR  9.44%  Vol  5.9%  Sharpe(ex)  0.42  MaxDD -14.3%  in-market  65%  switches/yr 3.2   [1962-99 Sharpe 0.40]
+  gt1.5                      CAGR  9.39%  Vol  5.3%  Sharpe(ex)  0.45  MaxDD -14.3%  in-market  52%  switches/yr 3.6   [1962-99 Sharpe 0.42]
+  gt_5y_median               CAGR  8.70%  Vol  5.1%  Sharpe(ex)  0.35  MaxDD -11.3%  in-market  49%  switches/yr 3.8
+  always long 10y            CAGR  7.79%  Vol  7.4%  Sharpe(ex)  0.14  MaxDD -20.2%
+Chosen on IS only: gt1.5 (IS Sharpe 0.45)
+
+=== 2. Performance (net) ===
+[IS] 1967-01-03 -> 1999-12-31
+  timed (gt1.5)              CAGR  9.39%  Vol  5.3%  Sharpe(ex)  0.45  MaxDD -14.3%  in-market  52%  switches/yr 3.6
+  always long 10y            CAGR  7.79%  Vol  7.4%  Sharpe(ex)  0.14  MaxDD -20.2%
+  Sharpe timed - long = +0.31 (90% CI +0.06..+0.55), bootstrap one-sided p=0.021
+  alpha vs always-long +1.86%/yr beta 0.52 NW t=2.57 (p=0.005); repo timing_test (gross) p=0.006
+  break-even cost per switch vs always-long (mean return): 43 bp
+[OOS] 2000-01-03 -> 2026-11-30
+  timed (gt1.5)              CAGR  4.06%  Vol  5.9%  Sharpe(ex)  0.36  MaxDD -14.1%  in-market  49%  switches/yr 3.3
+  always long 10y            CAGR  3.66%  Vol  7.7%  Sharpe(ex)  0.25  MaxDD -27.3%
+  Sharpe timed - long = +0.12 (90% CI -0.10..+0.32), bootstrap one-sided p=0.186
+  alpha vs always-long +1.04%/yr beta 0.59 NW t=1.47 (p=0.071); repo timing_test (gross) p=0.088
+  break-even cost per switch vs always-long (mean return): 13 bp
+
+=== 3. OOS random-timing placebo: circular shifts of the position series (2000 draws, net) ===
+  actual net excess Sharpe 0.36 vs placebo median 0.14, 95th pct 0.39; p=0.0795 (time in market 49%)
+
+=== 4. OOS robustness (information only, nothing here chose anything) ===
+  gt0.0         OOS Sharpe 0.24 CAGR 3.51% in-market 86% | lag-1 signal Sharpe 0.22
+  gt0.5         OOS Sharpe 0.22 CAGR 3.27% in-market 73% | lag-1 signal Sharpe 0.24
+  gt1.0         OOS Sharpe 0.25 CAGR 3.43% in-market 61% | lag-1 signal Sharpe 0.25
+  gt1.5         OOS Sharpe 0.36 CAGR 4.06% in-market 49% | lag-1 signal Sharpe 0.38
+  gt_5y_median  OOS Sharpe 0.17 CAGR 2.83% in-market 40% | lag-1 signal Sharpe 0.25
+  cost  0 bp/switch: CAGR 4.23% Sharpe 0.39
+  cost  5 bp/switch: CAGR 4.06% Sharpe 0.36
+  cost 20 bp/switch: CAGR 3.54% Sharpe 0.28
+  cost 50 bp/switch: CAGR 2.52% Sharpe 0.11
+  2000-2012: timed CAGR 6.16% Sharpe 0.55 MaxDD -14.1% | long CAGR 7.00% Sharpe 0.60 MaxDD -14.1%
+  2013-2026: timed CAGR 2.14% Sharpe 0.08 MaxDD -11.8% | long CAGR 0.63% Sharpe -0.14 MaxDD -27.3%
+  2008: timed +19.0% vs long +20.4% (in market 89%)
+  2013: timed -8.6% vs long -8.6% (in market 100%)
+  2022: timed -6.9% vs long -16.4% (in market 45%)
+  2023: timed +5.2% vs long +3.7% (in market 0%)
+
+wrote /home/user/pocketquant2/experiments/term_spread_duration/results/results.json
