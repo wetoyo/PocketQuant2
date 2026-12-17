@@ -1,0 +1,50 @@
+SPY/TLT daily total returns 2002-09-03 -> 2026-11-30 (6100 days); cost 2 bp per side per leg
+
+=== 1. IS grid (k days held, gap, |s| threshold): net Sharpe of daily L/S, 30 configs ===
+thr    0.00  0.01  0.02
+k gap                  
+1 0    0.78  0.69  0.68
+  2    0.42  0.45  0.52
+2 0    0.42  0.44  0.38
+  2    0.48  0.50  0.48
+3 0    0.39  0.50  0.54
+  2    0.24  0.42  0.44
+4 0    0.77  0.87  0.84
+  2    0.66  0.73  0.88
+5 0    0.48  0.70  0.70
+  2    0.55  0.68  0.73
+Chosen on IS: k=4, gap=2, threshold=2% (IS Sharpe 0.88)
+
+=== 2. Next-month leg, IS net Sharpe (direction -1 = keep long the month's laggard, +1 = long the leader) ===
+  j=1 dir=-1: -0.74, j=1 dir=+1: 0.57, j=2 dir=-1: -0.78, j=2 dir=+1: 0.64, j=3 dir=-1: -0.80, j=3 dir=+1: 0.67
+Chosen on IS: j=3, direction=+1
+
+=== 3. Dollar-neutral L/S ($1 per leg), net of costs; monthly NW t (3 lags), sign-flip p on trades ===
+  [IS] month_end  Sharpe  0.88  ann  9.53%  trades  90  hit 63%  mean/trade  116.5 bp  NW t  2.90 (p=0.002)  sign-flip p=0.001
+  [IS] next_month Sharpe  0.67  ann  7.00%  trades  91  hit 65%  mean/trade   84.6 bp  NW t  2.47 (p=0.007)  sign-flip p=0.012
+  [IS] combined   Sharpe  1.10  ann 16.53%  trades 120  hit 62%  mean/trade  151.5 bp  NW t  3.37 (p=0.000)  sign-flip p=0.000
+  [OOS] month_end  Sharpe  0.46  ann  3.77%  trades 102  hit 61%  mean/trade   47.8 bp  NW t  1.90 (p=0.029)  sign-flip p=0.041
+  [OOS] next_month Sharpe  0.70  ann  5.79%  trades 101  hit 60%  mean/trade   74.0 bp  NW t  2.53 (p=0.006)  sign-flip p=0.004
+  [OOS] combined   Sharpe  0.82  ann  9.56%  trades 139  hit 64%  mean/trade   88.8 bp  NW t  3.06 (p=0.001)  sign-flip p=0.001
+  OOS month-end gross mean per trade 55.8 bp -> break-even cost 13.9 bp per side per leg
+  OOS month_end: long-SPY trades 33 avg 77.8 bp | long-TLT trades 69 avg 33.4 bp
+  OOS next_month: long-SPY trades 69 avg 76.7 bp | long-TLT trades 32 avg 68.2 bp
+
+=== 4. Long-only: 60/40 SPY/TLT, tilted 30% toward the laggard over the window, vs static 60/40 ===
+  [IS] tilt CAGR 11.77% Sharpe 0.863 MaxDD -26.3% | static CAGR 8.74% Sharpe 0.680 MaxDD -29.9% | diff +0.183 (90% CI +0.076..+0.291, boot p=0.002)
+  [OOS] tilt CAGR 10.14% Sharpe 0.738 MaxDD -24.9% | static CAGR 8.94% Sharpe 0.658 MaxDD -27.2% | diff +0.081 (90% CI -0.016..+0.177, boot p=0.086)
+
+=== 5. Placebo: same k-day reversal rule, window shifted `shift` days before month end (OOS) ===
+  0:0.46, 1:0.53, 2:0.54, 3:0.31, 4:0.03, 5:0.01, 6:-0.38, 7:-0.09, 8:-0.40, 9:-0.34, 10:-0.22, 11:-0.10, 12:0.09
+  actual (shift 0) OOS Sharpe 0.46; share of mid-month placebos (shift 3-12) >= it: p=0.09
+  combined rule at a pseudo month end `shift` days early (OOS Sharpe): 3:-0.00, 4:-0.27, 5:-0.26, 6:-0.52, 7:-0.23, 8:-0.28, 9:-0.28, 10:-0.17, 11:-0.06, 12:0.25
+  actual combined OOS Sharpe 0.82; share of placebos (shift 5-12) >= it: p=0.11
+
+=== 6. Robustness (information only) ===
+  OOS Sharpe across all 30 IS grid configs: median 0.49, range 0.14..0.72; IS/OOS rank corr 0.37
+  2014-2019: month-end Sharpe 0.53, mean/trade 49.8 bp, NW t 1.42
+  2020-2026: month-end Sharpe 0.41, mean/trade 46.0 bp, NW t 1.24
+  SPY vs IEF (same rule), OOS: Sharpe 0.34, mean/trade 29.8 bp, NW t 1.34 (p=0.090)
+  Momentum (opposite direction), OOS: Sharpe -0.61
+
+wrote /home/user/pocketquant2/experiments/pension_rebalance/results/results.json

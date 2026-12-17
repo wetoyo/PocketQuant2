@@ -1,0 +1,46 @@
+9 sector SPDRs + SPY daily total returns 1998-12-23 -> 2026-11-30 (7026 days); cost 2 bp per side on turnover
+
+=== 1. IS (2000-2012) excess Sharpe after costs: lookback L (rows) x k lowest-vol sectors (cols) ===
+        1     2     3     4
+21   0.06  0.09  0.13  0.15
+63   0.05  0.10  0.09  0.14
+126  0.32  0.14  0.17  0.20
+252  0.35  0.27  0.23  0.20
+Chosen on IS: L=252 days, k=1 (IS Sharpe 0.35); EW sectors IS Sharpe 0.21, SPY 0.08
+
+=== 2. Performance (Sharpe over T-bills), Sharpe-difference bootstrap, CAPM alpha vs SPY (NW t) ===
+[IS] 2000-01-03 -> 2012-12-31  (turnover 0.3x/yr)
+  Low-vol L=252 k=1        CAGR   6.5%  Vol 15.5%  Sharpe  0.35  MaxDD -32.4%
+  EW 9 sectors             CAGR   4.4%  Vol 20.2%  Sharpe  0.21  MaxDD -53.5%
+  SPY                      CAGR   1.6%  Vol 21.6%  Sharpe  0.08  MaxDD -55.2%
+  0.50xSPY + T-bills       CAGR   2.5%  Vol 10.7%  Sharpe  0.08  MaxDD -30.5%
+  Sharpe diff vs_spy: +0.264 (90% CI -0.03..+0.56), boot p=0.070
+  Sharpe diff vs_ew: +0.137 (90% CI -0.16..+0.42), boot p=0.211
+  CAPM vs SPY: alpha +4.50%/yr, beta 0.50, NW t 1.77 (p=0.038); EW sectors alpha +2.63% (t 2.43)
+[OOS] 2013-01-02 -> 2026-11-30  (turnover 1.0x/yr)
+  Low-vol L=252 k=1        CAGR   9.4%  Vol 14.3%  Sharpe  0.57  MaxDD -24.5%
+  EW 9 sectors             CAGR  13.2%  Vol 15.9%  Sharpe  0.74  MaxDD -36.7%
+  SPY                      CAGR  14.4%  Vol 16.8%  Sharpe  0.77  MaxDD -33.7%
+  0.56xSPY + T-bills       CAGR   9.1%  Vol  9.4%  Sharpe  0.77  MaxDD -19.9%
+  Sharpe diff vs_spy: -0.201 (90% CI -0.56..+0.15), boot p=0.834
+  Sharpe diff vs_ew: -0.169 (90% CI -0.49..+0.13), boot p=0.823
+  CAPM vs SPY: alpha +0.90%/yr, beta 0.56, NW t 0.32 (p=0.373); EW sectors alpha +0.05% (t 0.04)
+
+=== 3. Placebo: random 1 sectors each month, 1000 draws (OOS 2013-2026) ===
+  Sharpe: actual 0.57 vs random median 0.57, 95th pct 0.84, p=0.488
+  alpha:  actual +0.90% vs random median -0.33%, 95th pct +5.25%, p=0.358
+
+=== 4. Robustness (information only) ===
+  OOS Sharpe for every (L, k):
+        1     2     3     4
+21   0.27  0.37  0.62  0.69
+63   0.59  0.56  0.64  0.73
+126  0.56  0.62  0.78  0.76
+252  0.57  0.72  0.80  0.87
+  IS/OOS rank corr 0.45
+  Lowest-beta 1 sectors (same L), OOS: Sharpe 0.49, alpha +1.45% (t 0.37), beta 0.52
+  OOS share of months each sector is held: XLP 93%, XLU 4%, XLF 1%, XLV 1%, XLK 1%, XLB 0%, XLE 0%, XLI 0%, XLY 0%
+  2013-2019: low-vol Sharpe 0.87 vs SPY 1.07; alpha +1.31% (t 0.41), beta 0.65
+  2020-2026: low-vol Sharpe 0.37 vs SPY 0.62; alpha -0.30% (t -0.07), beta 0.52
+
+wrote /home/user/pocketquant2/experiments/low_vol_sectors/results/results.json
