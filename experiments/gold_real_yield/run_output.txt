@@ -1,0 +1,43 @@
+GLD daily total returns 2004-11-19 -> 2026-11-30 (5541 days); DFII10 2003-01-02 -> 2026-12-11 (t-1 values, trade D+1 close); cost 2 bp/side
+
+=== 1. In-sample (2004-12..2014-12) net excess Sharpe by lookback N weeks ===
+  N  4  Sharpe 0.486  exposure 53%  switches/yr 12.3
+  N  8  Sharpe 0.548  exposure 55%  switches/yr 7.5
+  N 13  Sharpe 0.484  exposure 56%  switches/yr 6.5
+  N 26  Sharpe 0.461  exposure 53%  switches/yr 5.1
+  N 52  Sharpe 0.313  exposure 53%  switches/yr 2.1
+Chosen on IS only: N = 8 weeks (IS Sharpe 0.548)
+
+=== 2. Performance (net; Sharpe over T-bills, 252 days) ===
+[IS] 2004-12-01 -> 2014-12-31
+  Gold when real yield falling CAGR   8.6%  Vol 14.3%  Sharpe(ex)  0.55  MaxDD -30.7%  Calmar  0.28  exposure 55%, switches/yr 7.5
+  GLD buy & hold               CAGR   9.6%  Vol 20.4%  Sharpe(ex)  0.48  MaxDD -40.5%  Calmar  0.24
+  GLD constant 0.55x           CAGR   6.3%  Vol 11.1%  Sharpe(ex)  0.47  MaxDD -23.8%  Calmar  0.26
+  weekly GLD excess when held +26.6 bp vs not held +8.6 bp; difference NW t=0.83 (one-sided p=0.2044)
+  Sharpe timed - B&H = +0.07 (90% CI -0.27..+0.48), boot p=0.386; vs same exposure +0.08, boot p=0.374; timing_test (circular shift) p=0.1419
+[OOS] 2015-01-02 -> 2026-11-30
+  Gold when real yield falling CAGR   7.0%  Vol 10.8%  Sharpe(ex)  0.48  MaxDD -21.1%  Calmar  0.33  exposure 46%, switches/yr 8.2
+  GLD buy & hold               CAGR   9.4%  Vol 16.5%  Sharpe(ex)  0.50  MaxDD -34.9%  Calmar  0.27
+  GLD constant 0.46x           CAGR   5.8%  Vol  7.7%  Sharpe(ex)  0.49  MaxDD -16.3%  Calmar  0.35
+  weekly GLD excess when held +21.6 bp vs not held +10.3 bp; difference NW t=0.67 (one-sided p=0.2520)
+  Sharpe timed - B&H = -0.02 (90% CI -0.40..+0.37), boot p=0.566; vs same exposure -0.01, boot p=0.536; timing_test (circular shift) p=0.2359
+
+=== 3. Diagnostic: weekly GLD excess return on weekly change in DFII10 (same week) ===
+  IS         GLD -0.42% per +10 bp of real yield, corr -0.18 (526 weeks)
+  OOS        GLD -0.82% per +10 bp of real yield, corr -0.39 (622 weeks)
+  2015-2021  GLD -1.26% per +10 bp of real yield, corr -0.59 (365 weeks)
+  2022-2026  GLD -0.47% per +10 bp of real yield, corr -0.23 (257 weeks)
+
+=== 4. OOS robustness (information only; nothing here was used to choose) ===
+  cost  0 bp/side: CAGR 7.2%  Sharpe 0.50
+  cost  2 bp/side: CAGR 7.0%  Sharpe 0.48
+  cost 10 bp/side: CAGR 6.3%  Sharpe 0.42
+  2015-2021: timed CAGR 3.2% Sharpe 0.26 | B&H CAGR 6.0% Sharpe 0.43
+  2022-2026: timed CAGR 12.7% Sharpe 0.82 | B&H CAGR 14.6% Sharpe 0.59
+    N  4: OOS Sharpe 0.42
+    N  8: OOS Sharpe 0.48
+    N 13: OOS Sharpe 0.32
+    N 26: OOS Sharpe 0.60
+    N 52: OOS Sharpe 0.22
+
+wrote /home/user/pocketquant2/experiments/gold_real_yield/results/results.json
