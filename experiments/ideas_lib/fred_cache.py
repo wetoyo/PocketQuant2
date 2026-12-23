@@ -42,12 +42,27 @@ def _download(series_id: str) -> pd.DataFrame:
     return df
 
 
+def _download_retry(series_id: str, tries: int = 5, base_wait: float = 5.0) -> pd.DataFrame:
+    """fredgraph is slow and sometimes times out: retry with exponential backoff."""
+    import time
+
+    for i in range(tries):
+        try:
+            return _download(series_id)
+        except Exception as e:  # network errors, timeouts, truncated CSVs
+            if i == tries - 1:
+                raise
+            wait = base_wait * 2**i
+            print(f"FRED {series_id}: {type(e).__name__}; retrying in {wait:.0f}s", file=sys.stderr)
+            time.sleep(wait)
+
+
 def fred(series_id: str, refresh: bool = False) -> pd.Series:
     """Full history of one FRED series as a float Series on a DatetimeIndex (NaNs dropped)."""
     path = CACHE / f"{series_id}.csv"
     if refresh or not path.exists():
         CACHE.mkdir(parents=True, exist_ok=True)
-        _download(series_id).to_csv(path, index=False)
+        _download_retry(series_id).to_csv(path, index=False)
     df = pd.read_csv(path)
     s = pd.Series(pd.to_numeric(df["value"], errors="coerce").to_numpy(),
                   index=pd.to_datetime(df["date"]), name=series_id)
