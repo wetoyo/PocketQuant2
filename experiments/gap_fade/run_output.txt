@@ -1,0 +1,47 @@
+SPY: 1993-03-02 -> 2026-12-16 (8508 days); median |gap| IS 28.2 bp, OOS 29.0 bp
+QQQ: 1999-04-09 -> 2026-12-16 (6966 days); median |gap| IS 32.1 bp, OOS 37.8 bp
+IWM: 2000-06-27 -> 2026-12-16 (6658 days); median |gap| IS 35.1 bp, OOS 37.6 bp
+costs per side: SPY 2 bp, QQQ 2 bp, IWM 3 bp
+
+=== 1. IS (2005-2014) Sharpe of the equal-weight fade book, 12 rules (net / gross of costs) ===
+  pct    0.25%: net -0.60  gross -0.15
+  pct    0.50%: net -0.56  gross -0.28
+  pct    0.75%: net -0.56  gross -0.37
+  pct    1.00%: net -0.52  gross -0.39
+  pct    1.50%: net -0.47  gross -0.40
+  pct    2.00%: net -0.11  gross -0.07
+  vol  0.25 sd: net -0.60  gross -0.12
+  vol  0.50 sd: net -0.51  gross -0.18
+  vol  0.75 sd: net -0.54  gross -0.32
+  vol  1.00 sd: net -0.26  gross -0.11
+  vol  1.50 sd: net  0.02  gross  0.09
+  vol  2.00 sd: net  0.33  gross  0.37
+Chosen on IS: vol threshold 2.0 (IS net Sharpe 0.33)
+
+=== 2. Chosen rule: per ETF and book; NW t (5 lags) on daily P&L, sign-flip p on gross trade returns ===
+  [PRE] SPY: Sharpe  0.61  trades    3 (1/yr)  hit 67%  gross  199.7 bp  net  195.7 bp  break-even  99.9 bp/side  NW t  1.13 (p=0.130)  flip p=0.248
+  [PRE] QQQ: Sharpe -0.48  trades    2 (0/yr)  hit 0%  gross -280.2 bp  net -284.2 bp  break-even -140.1 bp/side  NW t -1.04 (p=0.851)  flip p=1.000
+  [PRE] IWM: Sharpe  0.68  trades    3 (1/yr)  hit 100%  gross  315.5 bp  net  309.5 bp  break-even 157.7 bp/side  NW t  1.42 (p=0.078)  flip p=0.125
+  [PRE] BOOK: Sharpe net  0.42 (gross 0.43), ann 0.69%, NW t 0.85 (p=0.199)
+  [IS] SPY: Sharpe  0.26  trades   24 (2/yr)  hit 46%  gross   31.1 bp  net   27.1 bp  break-even  15.6 bp/side  NW t  0.72 (p=0.237)  flip p=0.183
+  [IS] QQQ: Sharpe  0.43  trades   17 (2/yr)  hit 59%  gross   57.1 bp  net   53.1 bp  break-even  28.5 bp/side  NW t  1.16 (p=0.124)  flip p=0.074
+  [IS] IWM: Sharpe  0.21  trades   15 (2/yr)  hit 47%  gross   40.7 bp  net   34.7 bp  break-even  20.3 bp/side  NW t  0.72 (p=0.237)  flip p=0.225
+  [IS] BOOK: Sharpe net  0.33 (gross 0.37), ann 0.69%, NW t 0.92 (p=0.179)
+  [OOS] SPY: Sharpe -0.03  trades   37 (3/yr)  hit 46%  gross    1.6 bp  net   -2.4 bp  break-even   0.8 bp/side  NW t -0.11 (p=0.543)  flip p=0.470
+  [OOS] QQQ: Sharpe -0.10  trades   43 (4/yr)  hit 40%  gross   -3.9 bp  net   -7.9 bp  break-even  -1.9 bp/side  NW t -0.29 (p=0.616)  flip p=0.568
+  [OOS] IWM: Sharpe -0.19  trades   35 (3/yr)  hit 49%  gross  -14.0 bp  net  -20.0 bp  break-even  -7.0 bp/side  NW t -0.55 (p=0.707)  flip p=0.668
+  [OOS] BOOK: Sharpe net -0.13 (gross -0.07), ann -0.32%, NW t -0.38 (p=0.647)
+
+=== 3. OOS placebo (same sides on random non-gap days), gap-up vs gap-down, momentum mirror ===
+  SPY: actual gross 1.6 bp vs random-day 1.0 bp (p=0.488); fade gap-ups 56.5 bp (n=12), fade gap-downs -24.7 bp (n=25)
+  QQQ: actual gross -3.9 bp vs random-day 0.3 bp (p=0.602); fade gap-ups 10.8 bp (n=17), fade gap-downs -13.5 bp (n=26)
+  IWM: actual gross -14.0 bp vs random-day -0.4 bp (p=0.775); fade gap-ups 46.6 bp (n=14), fade gap-downs -54.4 bp (n=21)
+  Follow-the-gap mirror (net), OOS book Sharpe 0.01
+
+=== 4. OOS net book Sharpe for every rule (not used for choice) ===
+  pct 0.0025: -0.58, pct 0.005: -0.57, pct 0.0075: -0.19, pct 0.01: -0.04, pct 0.015: -0.04, pct 0.02: 0.05, vol 0.25: -0.62, vol 0.5: -0.38, vol 0.75: -0.25, vol 1.0: 0.08, vol 1.5: 0.07, vol 2.0: -0.13
+  median -0.16; IS/OOS rank corr 0.80
+  2015-2019: book Sharpe 0.13, NW t 0.24
+  2020-2026: book Sharpe -0.30, NW t -0.69
+
+wrote /home/user/pocketquant2/experiments/gap_fade/results/results.json
