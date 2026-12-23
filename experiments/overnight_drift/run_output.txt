@@ -1,0 +1,78 @@
+Overnight = buy at close, sell next open; intraday = buy open, sell close. Sharpe over DTB3 (252/yr).
+
+=== SPY === legs vs adjclose total return: median |diff| 1.6e-07, max 3.5e-04
+[SPY IS] 1994-01-03 -> 2009-12-31 (4030 days); gross leg CAGR: overnight 11.0%, intraday -3.2%, total 7.5%
+  buy & hold          CAGR   7.5%  Vol 20.3%  Sharpe(ex)  0.28  MaxDD -55.2%
+  gross     overnight CAGR  11.0% Sharpe  0.71 MaxDD -32.8% (NW t of net excess  3.36, p=0.0004) | intraday CAGR   0.3% Sharpe -0.10
+  1 bp/side overnight CAGR   5.6% Sharpe  0.23 MaxDD -38.9% (NW t of net excess  1.09, p=0.1371) | intraday CAGR  -4.6% Sharpe -0.39
+  2 bp/side overnight CAGR   0.4% Sharpe -0.25 MaxDD -56.7% (NW t of net excess -1.17, p=0.8796) | intraday CAGR  -9.3% Sharpe -0.67
+  5 bp/side overnight CAGR -13.7% Sharpe -1.68 MaxDD -90.8% (NW t of net excess -7.97, p=1.0000) | intraday CAGR -22.1% Sharpe -1.54
+  Sharpe overnight(gross) - B&H = +0.43 (90% CI +0.07..+0.81), bootstrap one-sided p=0.028
+  Sharpe overnight(1 bp) - B&H = -0.05 (90% CI -0.40..+0.31), bootstrap one-sided p=0.590
+  overnight - intraday (gross, daily): +5.06 bp, NW t=2.71
+  break-even cost per side: vs cash 1.48 bp; vs buy & hold Sharpe 0.89 bp
+[SPY OOS] 2010-01-04 -> 2026-11-30 (4253 days); gross leg CAGR: overnight 9.1%, intraday 4.3%, total 13.8%
+  buy & hold          CAGR  13.8%  Vol 17.1%  Sharpe(ex)  0.75  MaxDD -33.7%
+  gross     overnight CAGR   9.1% Sharpe  0.71 MaxDD -29.4% (NW t of net excess  3.13, p=0.0009) | intraday CAGR   5.9% Sharpe  0.39
+  1 bp/side overnight CAGR   3.7% Sharpe  0.25 MaxDD -29.8% (NW t of net excess  1.10, p=0.1362) | intraday CAGR   0.7% Sharpe  0.00
+  2 bp/side overnight CAGR  -1.4% Sharpe -0.21 MaxDD -42.0% (NW t of net excess -0.93, p=0.8240) | intraday CAGR  -4.2% Sharpe -0.39
+  5 bp/side overnight CAGR -15.2% Sharpe -1.60 MaxDD -94.1% (NW t of net excess -7.02, p=1.0000) | intraday CAGR -17.7% Sharpe -1.56
+  Sharpe overnight(gross) - B&H = -0.04 (90% CI -0.34..+0.28), bootstrap one-sided p=0.589
+  Sharpe overnight(1 bp) - B&H = -0.50 (90% CI -0.79..-0.21), bootstrap one-sided p=0.997
+  overnight - intraday (gross, daily): +1.69 bp, NW t=1.13
+  break-even cost per side: vs cash 1.54 bp; vs buy & hold Sharpe -0.08 bp
+  OOS 2010-2019 @1 bp: overnight CAGR 3.3% Sharpe 0.34 | intraday -0.1% / -0.00 | B&H 13.5% / 0.89
+  OOS 2020-2026 @1 bp: overnight CAGR 4.4% Sharpe 0.17 | intraday 1.9% / 0.00 | B&H 14.2% / 0.62
+  OOS calendar years overnight (gross) > intraday: 11/17
+
+=== QQQ === legs vs adjclose total return: median |diff| 1.5e-07, max 8.6e-05
+[QQQ IS] 1999-03-11 -> 2009-12-31 (2721 days); gross leg CAGR: overnight 15.5%, intraday -14.0%, total -0.8%
+  buy & hold          CAGR  -0.8%  Vol 34.4%  Sharpe(ex)  0.07  MaxDD -83.0%
+  gross     overnight CAGR  15.5% Sharpe  0.78 MaxDD -33.5% (NW t of net excess  2.82, p=0.0024) | intraday CAGR -11.5% Sharpe -0.34
+  1 bp/side overnight CAGR   9.8% Sharpe  0.47 MaxDD -39.0% (NW t of net excess  1.72, p=0.0431) | intraday CAGR -15.9% Sharpe -0.50
+  2 bp/side overnight CAGR   4.4% Sharpe  0.17 MaxDD -46.6% (NW t of net excess  0.61, p=0.2713) | intraday CAGR -20.0% Sharpe -0.67
+  5 bp/side overnight CAGR -10.3% Sharpe -0.75 MaxDD -84.9% (NW t of net excess -2.71, p=0.9966) | intraday CAGR -31.3% Sharpe -1.16
+  Sharpe overnight(gross) - B&H = +0.71 (90% CI +0.25..+1.15), bootstrap one-sided p=0.004
+  Sharpe overnight(1 bp) - B&H = +0.41 (90% CI -0.06..+0.84), bootstrap one-sided p=0.079
+  overnight - intraday (gross, daily): +10.39 bp, NW t=2.83
+  break-even cost per side: vs cash 2.55 bp; vs buy & hold Sharpe 2.34 bp
+[QQQ OOS] 2010-01-04 -> 2026-11-30 (4253 days); gross leg CAGR: overnight 13.0%, intraday 4.5%, total 18.1%
+  buy & hold          CAGR  18.1%  Vol 20.9%  Sharpe(ex)  0.83  MaxDD -35.1%
+  gross     overnight CAGR  13.0% Sharpe  0.90 MaxDD -27.4% (NW t of net excess  4.18, p=0.0000) | intraday CAGR   6.2% Sharpe  0.35
+  1 bp/side overnight CAGR   7.4% Sharpe  0.50 MaxDD -30.8% (NW t of net excess  2.35, p=0.0095) | intraday CAGR   0.9% Sharpe  0.05
+  2 bp/side overnight CAGR   2.2% Sharpe  0.11 MaxDD -35.3% (NW t of net excess  0.52, p=0.3027) | intraday CAGR  -4.0% Sharpe -0.26
+  5 bp/side overnight CAGR -12.2% Sharpe -1.07 MaxDD -89.6% (NW t of net excess -4.98, p=1.0000) | intraday CAGR -17.5% Sharpe -1.19
+  Sharpe overnight(gross) - B&H = +0.07 (90% CI -0.23..+0.38), bootstrap one-sided p=0.367
+  Sharpe overnight(1 bp) - B&H = -0.33 (90% CI -0.62..-0.02), bootstrap one-sided p=0.959
+  overnight - intraday (gross, daily): +2.88 bp, NW t=1.61
+  break-even cost per side: vs cash 2.28 bp; vs buy & hold Sharpe 0.17 bp
+  OOS 2010-2019 @1 bp: overnight CAGR 7.6% Sharpe 0.71 | intraday -0.4% / 0.00 | B&H 17.9% / 1.01
+  OOS 2020-2026 @1 bp: overnight CAGR 7.2% Sharpe 0.33 | intraday 2.9% / 0.09 | B&H 18.5% / 0.68
+  OOS calendar years overnight (gross) > intraday: 13/17
+
+=== IWM === legs vs adjclose total return: median |diff| 1.4e-07, max 1.5e-04
+[IWM IS] 2000-05-30 -> 2009-12-31 (2413 days); gross leg CAGR: overnight 13.9%, intraday -8.2%, total 4.6%
+  buy & hold          CAGR   4.6%  Vol 26.5%  Sharpe(ex)  0.20  MaxDD -58.6%
+  gross     overnight CAGR  13.9% Sharpe  0.86 MaxDD -28.7% (NW t of net excess  3.03, p=0.0012) | intraday CAGR  -5.8% Sharpe -0.24
+  1 bp/side overnight CAGR   8.3% Sharpe  0.48 MaxDD -30.6% (NW t of net excess  1.67, p=0.0473) | intraday CAGR -10.4% Sharpe -0.45
+  2 bp/side overnight CAGR   3.0% Sharpe  0.09 MaxDD -34.6% (NW t of net excess  0.32, p=0.3758) | intraday CAGR -14.8% Sharpe -0.66
+  5 bp/side overnight CAGR -11.5% Sharpe -1.07 MaxDD -76.0% (NW t of net excess -3.75, p=0.9999) | intraday CAGR -26.8% Sharpe -1.29
+  Sharpe overnight(gross) - B&H = +0.66 (90% CI +0.17..+1.15), bootstrap one-sided p=0.019
+  Sharpe overnight(1 bp) - B&H = +0.27 (90% CI -0.22..+0.76), bootstrap one-sided p=0.168
+  overnight - intraday (gross, daily): +7.76 bp, NW t=2.43
+  break-even cost per side: vs cash 2.23 bp; vs buy & hold Sharpe 1.71 bp
+[IWM OOS] 2010-01-04 -> 2026-11-30 (4253 days); gross leg CAGR: overnight 13.4%, intraday -2.4%, total 10.6%
+  buy & hold          CAGR  10.6%  Vol 22.2%  Sharpe(ex)  0.50  MaxDD -41.1%
+  gross     overnight CAGR  13.4% Sharpe  0.89 MaxDD -28.8% (NW t of net excess  3.81, p=0.0001) | intraday CAGR  -0.9% Sharpe -0.05
+  1 bp/side overnight CAGR   7.8% Sharpe  0.51 MaxDD -29.3% (NW t of net excess  2.20, p=0.0141) | intraday CAGR  -5.8% Sharpe -0.34
+  2 bp/side overnight CAGR   2.5% Sharpe  0.14 MaxDD -38.8% (NW t of net excess  0.58, p=0.2810) | intraday CAGR -10.4% Sharpe -0.63
+  5 bp/side overnight CAGR -11.9% Sharpe -1.00 MaxDD -89.0% (NW t of net excess -4.27, p=1.0000) | intraday CAGR -23.0% Sharpe -1.49
+  Sharpe overnight(gross) - B&H = +0.39 (90% CI +0.09..+0.71), bootstrap one-sided p=0.017
+  Sharpe overnight(1 bp) - B&H = +0.02 (90% CI -0.29..+0.32), bootstrap one-sided p=0.460
+  overnight - intraday (gross, daily): +5.69 bp, NW t=3.00
+  break-even cost per side: vs cash 2.36 bp; vs buy & hold Sharpe 1.04 bp
+  OOS 2010-2019 @1 bp: overnight CAGR 5.1% Sharpe 0.47 | intraday -3.2% / -0.16 | B&H 11.8% / 0.65
+  OOS 2020-2026 @1 bp: overnight CAGR 11.9% Sharpe 0.58 | intraday -9.4% / -0.55 | B&H 8.8% / 0.34
+  OOS calendar years overnight (gross) > intraday: 14/17
+
+wrote /home/user/pocketquant2/experiments/overnight_drift/results/results.json
